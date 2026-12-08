@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>ISEE 数学刷题</title>
+<style>
+:root{
+  --bg:#f4f6f8; --card:#ffffff; --ink:#1a2433; --dim:#5b6b7f; --line:#dde4ec;
+  --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#e0f2f0;
+  --good:#15803d; --good-soft:#dcf2e3; --bad:#c22727; --bad-soft:#fbe3e3;
+  --chip:#eef2f6; --warn-soft:#fdf3d8; --warn:#8a6d1a;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#10161f; --card:#1a222f; --ink:#e8eef6; --dim:#9db0c4; --line:#2b3748;
+    --accent:#2dd4bf; --accent-ink:#06231f; --accent-soft:#123b36;
+    --good:#4ade80; --good-soft:#14301f; --bad:#f87171; --bad-soft:#3a1a1a;
+    --chip:#232f40; --warn-soft:#38300f; --warn:#e5c65b;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 40px}
+button{font:inherit;cursor:pointer;min-height:40px}
+h1{font-size:20px;margin:4px 0 2px}
+.sub{color:var(--dim);font-size:13px;margin:0 0 14px}
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:10px;padding:10px;font-size:15px}
+.tab.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.badge{display:inline-block;background:var(--bad);color:#fff;border-radius:999px;
+  min-width:20px;padding:0 6px;font-size:12px;line-height:20px;margin-left:6px;vertical-align:1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.big{width:100%;background:var(--accent);color:var(--accent-ink);border:none;border-radius:12px;
+  padding:14px;font-size:16px;font-weight:600}
+.big:disabled{opacity:.4;cursor:default}
+.ghost{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);
+  border-radius:12px;padding:12px;font-size:15px;margin-top:10px}
+.ghost:disabled{opacity:.4;cursor:default}
+.lines{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:480px){.lines{grid-template-columns:1fr 1fr}}
+.linebtn{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:12px;color:var(--ink)}
+.linebtn b{display:block;font-size:15px;margin-bottom:2px}
+.linebtn span{color:var(--dim);font-size:12px}
+.stats{display:flex;gap:10px;margin-bottom:12px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:10px;text-align:center}
+.stat b{display:block;font-size:20px}
+.stat span{color:var(--dim);font-size:12px}
+.bar{height:8px;background:var(--chip);border-radius:99px;overflow:hidden;margin:8px 0 14px}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.qmeta{color:var(--dim);font-size:13px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.stem{font-size:18px;line-height:1.55;margin:10px 0 14px;font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.col{background:var(--chip);border-radius:10px;padding:12px;text-align:center}
+.col small{display:block;color:var(--dim);margin-bottom:4px}
+.col div{font-size:17px;font-weight:600}
+.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card);
+  border:1.5px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:10px;
+  color:var(--ink);font-size:16px}
+.opt .lt{flex:none;width:28px;height:28px;border-radius:50%;background:var(--chip);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.opt.right{border-color:var(--good);background:var(--good-soft)}
+.opt.right .lt{background:var(--good);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .lt{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default;opacity:1}
+.verdict{font-size:16px;font-weight:700;margin:14px 0 8px}
+.verdict.ok{color:var(--good)} .verdict.no{color:var(--bad)}
+.sol{background:var(--accent-soft);border-radius:10px;padding:12px 14px;line-height:1.65;font-size:15px}
+.trap{background:var(--warn-soft);color:var(--ink);border-radius:10px;padding:12px 14px;
+  line-height:1.65;font-size:15px;margin-top:10px}
+.sol b,.trap b{display:block;font-size:13px;margin-bottom:2px}
+.trap b{color:var(--warn)}
+.errrow{margin-top:14px}
+.errrow p{margin:0 0 8px;font-size:14px;color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
+  padding:7px 14px;font-size:14px;min-height:36px}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.next{width:100%;background:var(--accent);color:var(--accent-ink);border:none;border-radius:12px;
+  padding:14px;font-size:16px;font-weight:600;margin-top:16px}
+.quit{background:none;border:none;color:var(--dim);font-size:14px;padding:8px 4px}
+.score{font-size:44px;font-weight:800;text-align:center;margin:8px 0 0}
+.scorelab{text-align:center;color:var(--dim);margin-bottom:16px}
+.band{background:var(--accent-soft);border-radius:10px;padding:12px 14px;line-height:1.65;font-size:15px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+td:last-child,th:last-child{text-align:right}
+.grouph{font-size:16px;margin:20px 0 10px}
+.wrongitem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.wrongitem .stem{font-size:15px;margin:4px 0 8px}
+.ansline{font-size:14px;line-height:1.7}
+.ansline .mine{color:var(--bad);font-weight:600}
+.ansline .corr{color:var(--good);font-weight:600}
+details{margin-top:8px}
+summary{color:var(--accent);font-size:14px;cursor:pointer;min-height:32px;display:flex;align-items:center}
+.empty{text-align:center;color:var(--dim);padding:36px 16px;line-height:1.7}
+.counts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.counts .chip{cursor:default}
+sup{font-size:.68em}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+var DATA = {"QUESTIONS":[{"id":1,"line":"数与运算","topic":"百分数反求整体","stem":"6 is 60% of what number?","options":["3.6","10","36","100"],"answer":"B","solution":"6 是整体的 60%，求整体用除法：6 ÷ 0.6 = 10。","trap":"把 6 × 60% 算成 3.6——那是「求 6 的 60%」，问法反过来了。","defaultError":"概念混淆"},{"id":2,"line":"数与运算","topic":"比与比例分份","stem":"The ratio of boys to girls in a school is 5 : 3. If there are 640 students in total, how many boys are there?","options":["240","384","400","420"],"answer":"C","solution":"总份数 5 + 3 = 8 份，每份 640 ÷ 8 = 80 人，男生 5 × 80 = 400 人。","trap":"直接拿 640 × 5 算，或忘了先求每份是多少。","defaultError":"公式/方法记错"},{"id":3,"line":"数与运算","topic":"指数运算","stem":"What is the value of 2^3 × 2^4 ÷ 2^5?","options":["2","4","8","32"],"answer":"B","solution":"同底数相乘指数相加、相除指数相减：指数 = 3 + 4 - 5 = 2，所以结果是 2^2 = 4。","trap":"把指数也乘起来，或先算出 8、16、32 再除，容易算错又慢。","defaultError":"公式/方法记错"},{"id":4,"line":"代数","topic":"一元一次方程","stem":"If 3(x - 2) = 2x + 5, what is the value of x?","options":["3","7","11","13"],"answer":"C","solution":"展开：3x - 6 = 2x + 5，移项得 x = 11。","trap":"3(x - 2) 只乘了 x 没乘 2，或移项时忘了变号。","defaultError":"计算失误"},{"id":5,"line":"代数","topic":"一元一次不等式","stem":"Which of the following describes all values of x for which 2x - 5 > 7?","options":["x > 1","x > 6","x < 6","x > 12"],"answer":"B","solution":"2x - 5 > 7，两边加 5 得 2x > 12，再除以 2 得 x > 6。","trap":"这题没乘除负数，不等号不翻向；翻了就会错选。","defaultError":"概念混淆"},{"id":6,"line":"代数","topic":"二元一次方程组","stem":"If -2x - y = -9 and 5x - 2y = 18, what is the value of (x, y)?","options":["(2, 5)","(4, 1)","(1, 4)","(3, 3)"],"answer":"B","solution":"第一式乘 2 得 -4x - 2y = -18，与第二式相减得 9x = 36，x = 4；代回得 y = 1。","trap":"消元时符号出错。算完把 (4, 1) 代回两个原方程验一遍。","defaultError":"计算失误"},{"id":7,"line":"代数","topic":"平方差因式分解","stem":"9x^2 - 64 = ?","options":["(3x - 8)^2","(3x + 8)^2","(3x - 8)(3x + 8)","(9x - 8)(x + 8)"],"answer":"C","solution":"9x^2 和 64 都是完全平方，用平方差公式：(3x - 8)(3x + 8)。","trap":"选成 (3x - 8)^2——那展开是 9x^2 - 48x + 64，多了中间项。","defaultError":"概念混淆"},{"id":8,"line":"代数","topic":"二次方程求根","stem":"What is the greater solution of x^2 - 5x + 6 = 0?","options":["2","3","5","6"],"answer":"B","solution":"因式分解：(x - 2)(x - 3) = 0，两根是 2 和 3，较大的根是 3。","trap":"题目问 greater solution，只写出第一个根 2 就停了。","defaultError":"读题疏漏"},{"id":9,"line":"代数","topic":"公因式","stem":"Which expression is a factor of both x^2 - 2x - 8 and x^2 - 6x + 8?","options":["x + 2","x - 2","x - 4","x + 4"],"answer":"C","solution":"x^2 - 2x - 8 = (x - 4)(x + 2)；x^2 - 6x + 8 = (x - 4)(x - 2)。共同因式是 x - 4。","trap":"只分解一个式子就猜。两个都分解完再比对。","defaultError":"公式/方法记错"},{"id":10,"line":"代数","topic":"正比","stem":"y varies directly with x. If y = 16 when x = 8, what is y when x = 2?","options":["2","4","8","32"],"answer":"B","solution":"正比系数 k = 16 ÷ 8 = 2，即 y = 2x。x = 2 时 y = 4。","trap":"把正比当反比，或直接按 16 ÷ 4 心算跳步出错。","defaultError":"概念混淆"},{"id":11,"line":"代数","topic":"函数求值","stem":"If f(x) = x^2 - 3, what is f(-2)?","options":["-7","-1","1","7"],"answer":"C","solution":"代入 x = -2：f(-2) = (-2)^2 - 3 = 4 - 3 = 1。","trap":"负数的平方是正数。把 (-2)^2 算成 -4 就会错选 -7。","defaultError":"计算失误"},{"id":12,"line":"几何","topic":"坐标几何 · 斜率","stem":"What is the slope of the line through (2, 3) and (6, 11)?","options":["1/2","2","7/4","4"],"answer":"B","solution":"斜率 = (11 - 3) / (6 - 2) = 8 / 4 = 2。","trap":"分子分母写反，或 x、y 配错点。两点代入时上下要用同一点的坐标。","defaultError":"公式/方法记错"},{"id":13,"line":"几何","topic":"坐标几何 · 直线方程","stem":"Which equation represents a line with slope 2 and y-intercept -4?","options":["y = -4x + 2","y = 2x - 4","y = 2x + 4","y = -2x - 4"],"answer":"B","solution":"y = mx + b 中 m = 2、b = -4，所以方程是 y = 2x - 4。","trap":"把斜率和截距的位置对调，写成 y = -4x + 2。","defaultError":"概念混淆"},{"id":14,"line":"几何","topic":"坐标几何 · 平移","stem":"A rectangle on the coordinate plane is shifted 4 units to the left and 5 units down. The point (x, y) moves to which point?","options":["(x + 4, y + 5)","(x - 4, y + 5)","(x + 4, y - 5)","(x - 4, y - 5)"],"answer":"D","solution":"向左平移 x 减小，向下平移 y 减小：(x, y) 变为 (x - 4, y - 5)。","trap":"直觉上「左」想加、「下」想加——坐标平移的符号和直觉相反，是高频失分点。","defaultError":"概念混淆"},{"id":15,"line":"几何","topic":"平面几何 · 三角形内角和","stem":"In triangle PQR, angle P measures 50° and angle Q measures 65°. What is the measure of angle R?","options":["55°","65°","75°","115°"],"answer":"B","solution":"内角和 180°：∠R = 180 - 50 - 65 = 65°。","trap":"算出 115° 就停——那是 50 + 65 的和，没做最后一步减法。","defaultError":"计算失误"},{"id":16,"line":"几何","topic":"平面几何 · 勾股定理","stem":"The legs of a right triangle measure 6 and 8. What is the length of the hypotenuse?","options":["10","12","14","100"],"answer":"A","solution":"勾股定理：c = √(6^2 + 8^2) = √100 = 10。6-8-10 是常见勾股数组，认出来可秒答。","trap":"把 100 当答案——忘了开平方。","defaultError":"计算失误"},{"id":17,"line":"几何","topic":"平面几何 · 相似三角形","stem":"A girl 160 cm tall stands 360 cm from a street lamp. Her shadow is 90 cm long. How tall is the lamp?","options":["200 cm","450 cm","640 cm","800 cm"],"answer":"D","solution":"人、影子与灯构成相似三角形：灯高 / (360 + 90) = 160 / 90，灯高 = 160 × 450 / 90 = 800 cm。","trap":"灯到影子末端的距离是 360 + 90 = 450，只用 360 就会算错。","defaultError":"读题疏漏"},{"id":18,"line":"几何","topic":"平面几何 · 圆面积","stem":"What is the area of a circle with radius 9?","options":["9π","18π","81π","162π"],"answer":"C","solution":"面积 = πr^2 = π × 9^2 = 81π。","trap":"只算 9π 或用周长公式 2πr 算成 18π——半径一定要平方。","defaultError":"公式/方法记错"},{"id":19,"line":"几何","topic":"平面几何 · 等腰直角三角形","stem":"An isosceles right triangle has a leg of length 6 cm. What is its area?","options":["12 cm^2","18 cm^2","24 cm^2","36 cm^2"],"answer":"B","solution":"等腰直角三角形两条直角边都是 6，面积 = 6 × 6 ÷ 2 = 18 cm^2。","trap":"先去求斜边再套公式，绕远路还容易错；直角边直接就是底和高。","defaultError":"公式/方法记错"},{"id":20,"line":"测量","topic":"长方体体积","stem":"A rectangular box is 27 cm long. Its width is 1/3 of its length, and its height is 1/3 of its width. What is its volume?","options":["81 cm^3","243 cm^3","729 cm^3","2,187 cm^3"],"answer":"C","solution":"宽 = 27 × 1/3 = 9，高 = 9 × 1/3 = 3，体积 = 27 × 9 × 3 = 729 cm^3。","trap":"高算成 27 的 1/3——高是宽的 1/3，不是长的 1/3，读题要跟住参照物。","defaultError":"读题疏漏"},{"id":21,"line":"测量","topic":"比例缩放与面积","stem":"The diameter of a circular sign is increased by 60%. By what percent does its area increase?","options":["60%","96%","120%","156%"],"answer":"D","solution":"直径变为 1.6 倍，面积变为 1.6^2 = 2.56 倍，即增加 156%。","trap":"按直径的增幅直接答 60%，或算成增加 96%——线性量和面积量的增幅不是一回事。","defaultError":"概念混淆"},{"id":22,"line":"数据分析与概率","topic":"平均数求缺失数","stem":"The average of four numbers is 10. Three of the numbers are 8, 9, and 13. What is the fourth number?","options":["8","10","12","30"],"answer":"B","solution":"四个数的总和 = 10 × 4 = 40，已知三个之和 = 8 + 9 + 13 = 30，第四个数 = 40 - 30 = 10。","trap":"直接算三个数的平均数——平均数题永远先还原总和。","defaultError":"公式/方法记错"},{"id":23,"line":"数据分析与概率","topic":"中位数","stem":"What is the median of 2, 5, 7, 7, 9?","options":["5","6","7","9"],"answer":"C","solution":"数据已排好序，5 个数正中间的是 7，所以中位数是 7（这组数据的众数也是 7，平均数是 6）。","trap":"没排序就取中间，或把中位数和平均数混为一谈。","defaultError":"概念混淆"},{"id":24,"line":"数据分析与概率","topic":"基础概率","stem":"A bag holds 3 red marbles and 5 blue marbles. One marble is drawn at random. What is the probability that it is red?","options":["3/5","3/8","5/8","1/3"],"answer":"B","solution":"总数 3 + 5 = 8 个，红球 3 个，概率 = 3/8。","trap":"写成 3/5——分母是全部结果数，不是另一种颜色的数量。","defaultError":"概念混淆"},{"id":25,"line":"数据分析与概率","topic":"数列规律","stem":"What is the next number in the sequence 2, 5, 10, 17, ... ?","options":["24","25","26","28"],"answer":"C","solution":"相邻差是 3、5、7，下一个差是 9，所以下一项 = 17 + 9 = 26。也可以看成 n^2 + 1：1、4、9、16、25 加 1。","trap":"只看差是奇数就随手加 7，得 24——差本身也在递增。","defaultError":"公式/方法记错"},{"id":26,"line":"问题解决","topic":"大小比较 · 代特殊值","stem":"条件：x > 0","colA":"x^2","colB":"x","options":["Column A 的值更大","Column B 的值更大","两者相等","给的信息无法确定"],"answer":"D","solution":"代特殊值：x = 2 时 x^2 > x；x = 1/2 时 x^2 < x；x = 1 时相等。结论会变，所以无法确定。","trap":"只代 x = 2 就选 (A)——大小比较题至少要试大于 1、等于 1、0 到 1 之间三种。","defaultError":"比较逻辑"},{"id":27,"line":"问题解决","topic":"大小比较 · 等角对等边","stem":"三角形 PQR 中，∠P = 50°，∠Q = 65°","colA":"边 PR 的长度","colB":"边 PQ 的长度","options":["Column A 的值更大","Column B 的值更大","两者相等","给的信息无法确定"],"answer":"C","solution":"∠R = 180 - 50 - 65 = 65° = ∠Q。等角对等边，所以 ∠Q 的对边 PR 与 ∠R 的对边 PQ 相等。","trap":"边和角的对应关系搞反：边 PR 对的是 ∠Q，边 PQ 对的是 ∠R，先标清再比。","defaultError":"比较逻辑"},{"id":28,"line":"问题解决","topic":"大小比较 · 负数平方","stem":"条件：a < b < 0","colA":"a^2","colB":"b^2","options":["Column A 的值更大","Column B 的值更大","两者相等","给的信息无法确定"],"answer":"A","solution":"a < b < 0 说明 a 离 0 更远，|a| > |b|，平方后 a^2 > b^2。代值验证：a = -3、b = -2，9 > 4。","trap":"凭「a 比 b 小」直觉选 (B)——负数平方后大小关系会反转。","defaultError":"比较逻辑"},{"id":29,"line":"问题解决","topic":"大小比较 · 百分数对称","stem":"无附加条件","colA":"60 的 20%","colB":"20 的 60%","options":["Column A 的值更大","Column B 的值更大","两者相等","给的信息无法确定"],"answer":"C","solution":"60 的 20% = 60 × 0.2 = 12；20 的 60% = 20 × 0.6 = 12。两者相等。一般地，a 的 b% 永远等于 b 的 a%。","trap":"觉得大数的百分数一定更大就硬选——这类对称题算一遍只需几秒。","defaultError":"比较逻辑"},{"id":30,"line":"问题解决","topic":"大小比较 · 条件不足","stem":"条件：x + y = 10","colA":"x","colB":"y","options":["Column A 的值更大","Column B 的值更大","两者相等","给的信息无法确定"],"answer":"D","solution":"x + y = 10 只定住了和：x = 6、y = 4 时 x 大；x = 4、y = 6 时 y 大；x = y = 5 时相等。三种情况都可能，无法确定。","trap":"默认 x、y 都是正整数或默认 x 更大——题目没给的条件不能自己补。","defaultError":"比较逻辑"}],"LINES":["数与运算","代数","几何","测量","数据分析与概率","问题解决"],"ERROR_TYPES":["计算失误","概念混淆","读题疏漏","公式/方法记错","比较逻辑"]};
+var QUESTIONS = DATA.QUESTIONS, LINES = DATA.LINES, ERROR_TYPES = DATA.ERROR_TYPES;
+var LETTERS = ["A","B","C","D"];
+var byId = {}; QUESTIONS.forEach(function(q){ byId[q.id]=q; });
+
+var tab = "practice";           // practice | wrong
+var queue = null, queueTitle = "", pos = 0, picked = null;
+var runResults = [];            // 本轮 {id, chosen, correct}
+var latest = {};                // id -> {chosen, correct, errorType} 本次打开内的最新结果
+var finished = false;
+var runIsFull = false;
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function math(s){ return esc(s).replace(/\^(-?\d+)/g,"<sup>$1</sup>"); }
+function wrongIds(){ return QUESTIONS.filter(function(q){ return latest[q.id] && !latest[q.id].correct; }).map(function(q){return q.id;}); }
+function doneCount(){ return Object.keys(latest).length; }
+function rightCount(){ return QUESTIONS.filter(function(q){ return latest[q.id] && latest[q.id].correct; }).length; }
+
+function render(keepScroll){
+  var app = document.getElementById("app");
+  var w = wrongIds().length;
+  var h = "<h1>ISEE 数学刷题</h1><p class='sub'>Upper 级 · 30 道自测题 · 六条知识线</p>";
+  h += "<div class='tabs'>"
+    + "<button class='tab"+(tab==="practice"?" on":"")+"' onclick='goTab(\"practice\")'>练习</button>"
+    + "<button class='tab"+(tab==="wrong"?" on":"")+"' onclick='goTab(\"wrong\")'>错题汇总"
+    + (w? "<span class='badge'>"+w+"</span>" : "") + "</button></div>";
+  if(tab==="wrong") h += wrongView();
+  else if(queue && !finished) h += quizView();
+  else if(queue && finished) h += finishView();
+  else h += homeView();
+  app.innerHTML = h;
+  if(!keepScroll) window.scrollTo(0,0);
+}
+
+function homeView(){
+  var h = "<div class='stats'>"
+    + "<div class='stat'><b>"+doneCount()+" / 30</b><span>已做</span></div>"
+    + "<div class='stat'><b>"+rightCount()+"</b><span>答对</span></div>"
+    + "<div class='stat'><b>"+wrongIds().length+"</b><span>待订正错题</span></div></div>";
+  h += "<div class='card'><button class='big' onclick='startAll()'>整卷练习 · 30 题</button>"
+    + "<button class='ghost' onclick='startWrong()'"+(wrongIds().length?"":" disabled")+">只重做错题"
+    + (wrongIds().length? "（"+wrongIds().length+" 题）":"") + "</button></div>";
+  h += "<div class='card'><b>按知识线练</b><div class='lines'>";
+  LINES.forEach(function(line){
+    var qs = QUESTIONS.filter(function(q){return q.line===line;});
+    var done = qs.filter(function(q){return latest[q.id];}).length;
+    var bad = qs.filter(function(q){return latest[q.id] && !latest[q.id].correct;}).length;
+    h += "<button class='linebtn' onclick='startLine(\""+line+"\")'><b>"+line+"</b><span>"
+      + qs.length+" 题 · 已做 "+done + (bad? " · 错 "+bad : "") + "</span></button>";
+  });
+  h += "</div></div>";
+  return h;
+}
+
+function quizView(){
+  var q = byId[queue[pos]];
+  var h = "<div class='qmeta'><span>"+esc(queueTitle)+"</span><span>第 "+(pos+1)+" / "+queue.length+" 题</span></div>";
+  h += "<div class='bar'><i style='width:"+Math.round(pos/queue.length*100)+"%'></i></div>";
+  h += "<div class='card'><div class='qmeta'><span>第 "+q.id+" 题 · "+q.line+"</span><span>"+esc(q.topic)+"</span></div>";
+  h += "<div class='stem'>"+math(q.stem)+"</div>";
+  if(q.colA){
+    h += "<div class='cols'><div class='col'><small>Column A</small><div>"+math(q.colA)+"</div></div>"
+      + "<div class='col'><small>Column B</small><div>"+math(q.colB)+"</div></div></div>";
+  }
+  q.options.forEach(function(opt,i){
+    var L = LETTERS[i], cls = "opt";
+    if(picked){
+      if(L===q.answer) cls += " right";
+      else if(L===picked) cls += " wrong";
+    }
+    h += "<button class='"+cls+"' "+(picked?"disabled":"")+" onclick='pick(\""+L+"\")'>"
+      + "<span class='lt'>"+L+"</span><span>"+math(opt)+"</span></button>";
+  });
+  if(picked){
+    var ok = picked===q.answer;
+    h += "<div class='verdict "+(ok?"ok":"no")+"'>"+(ok? "答对了" : "答错了，正确答案是 "+q.answer)+"</div>";
+    h += "<div class='sol'><b>解析</b>"+math(q.solution)+"</div>";
+    h += "<div class='trap'><b>易错点</b>"+math(q.trap)+"</div>";
+    if(!ok){
+      h += "<div class='errrow'><p>这题错在哪？（可改，错题汇总按此归类）</p><div class='chips'>";
+      ERROR_TYPES.forEach(function(t){
+        h += "<button class='chip"+(latest[q.id].errorType===t?" on":"")+"' onclick='setErr(\""+t+"\")'>"+t+"</button>";
+      });
+      h += "</div></div>";
+    }
+    h += "<button class='next' onclick='next()'>"+(pos+1<queue.length? "下一题":"查看结果")+"</button>";
+  }
+  h += "</div><button class='quit' onclick='quit()'>退出本轮</button>";
+  return h;
+}
+
+function finishView(){
+  var total = runResults.length;
+  var right = runResults.filter(function(r){return r.correct;}).length;
+  var band = "";
+  if(runIsFull && total===30){
+    if(right>=26) band = "基础扎实。下一步练速度：把 35 分钟压到 28 分钟再做一遍错题同类题。";
+    else if(right>=20) band = "接近真考中上水平。失分多半集中在一两个专题，按下表定位后专项补。";
+    else if(right>=14) band = "公式和题型还没成反射。先背速查页，再按专题逐个过，不要整卷刷。";
+    else band = "先补基础概念：一次方程、因式分解、勾股定理、百分数，四块过关后再计时做卷。";
+  }
+  var h = "<div class='card'><div class='score'>"+right+" / "+total+"</div>"
+    + "<div class='scorelab'>"+esc(queueTitle)+" · 本轮答对</div>"
+    + (band? "<div class='band'>"+band+"</div>" : "")
+    + "<table>"
+    + "<tr><th>知识线</th><th>本轮</th></tr>";
+  LINES.forEach(function(line){
+    var rs = runResults.filter(function(r){return byId[r.id].line===line;});
+    if(!rs.length) return;
+    var ok = rs.filter(function(r){return r.correct;}).length;
+    h += "<tr><td>"+line+"</td><td>"+ok+" / "+rs.length+"</td></tr>";
+  });
+  h += "</table>";
+  if(wrongIds().length)
+    h += "<button class='big' style='margin-top:16px' onclick='startWrong()'>重做错题（"+wrongIds().length+" 题）</button>";
+  h += "<button class='ghost' onclick='quit()'>回到练习首页</button></div>";
+  return h;
+}
+
+function wrongView(){
+  var ids = wrongIds();
+  if(!ids.length)
+    return "<div class='card empty'>还没有错题。<br>做错的题会自动收进这里，按知识线和错因归类。</div>";
+  var h = "<div class='card'><b>按错因统计</b><div class='counts' style='margin-top:10px'>";
+  ERROR_TYPES.forEach(function(t){
+    var n = ids.filter(function(id){return latest[id].errorType===t;}).length;
+    if(n) h += "<span class='chip'>"+t+" · "+n+"</span>";
+  });
+  h += "</div><button class='big' onclick='startWrong()'>重做这 "+ids.length+" 道错题</button></div>";
+  LINES.forEach(function(line){
+    var qs = ids.map(function(id){return byId[id];}).filter(function(q){return q.line===line;});
+    if(!qs.length) return;
+    h += "<div class='grouph'><b>"+line+"</b> <span style='color:var(--dim);font-size:13px'>"+qs.length+" 题</span></div>";
+    qs.forEach(function(q){
+      var r = latest[q.id];
+      h += "<div class='wrongitem'><div class='qmeta'><span>第 "+q.id+" 题</span><span>"+esc(q.topic)+"</span></div>"
+        + "<div class='stem'>"+math(q.stem)+"</div>";
+      if(q.colA) h += "<div class='ansline'>Column A："+math(q.colA)+"　Column B："+math(q.colB)+"</div>";
+      h += "<div class='ansline'>你的答案 <span class='mine'>"+r.chosen+". "+math(q.options[LETTERS.indexOf(r.chosen)])+"</span>"
+        + "　正确答案 <span class='corr'>"+q.answer+". "+math(q.options[LETTERS.indexOf(q.answer)])+"</span></div>";
+      h += "<div class='errrow'><p>错因</p><div class='chips'>";
+      ERROR_TYPES.forEach(function(t){
+        h += "<button class='chip"+(r.errorType===t?" on":"")+"' onclick='setErrId("+q.id+",\""+t+"\")'>"+t+"</button>";
+      });
+      h += "</div></div>";
+      h += "<details><summary>看解析与易错点</summary><div class='sol' style='margin-top:8px'><b>解析</b>"+math(q.solution)+"</div>"
+        + "<div class='trap'><b>易错点</b>"+math(q.trap)+"</div></details></div>";
+    });
+  });
+  return h;
+}
+
+function goTab(t){ tab=t; render(); }
+function start(ids,title,isFull){ queue=ids; queueTitle=title; runIsFull=!!isFull; pos=0; picked=null; runResults=[]; finished=false; tab="practice"; render(); }
+function startAll(){ start(QUESTIONS.map(function(q){return q.id;}),"整卷练习",true); }
+function startLine(line){ start(QUESTIONS.filter(function(q){return q.line===line;}).map(function(q){return q.id;}),line); }
+function startWrong(){ var ids=wrongIds(); if(ids.length) start(ids,"重做错题"); }
+function pick(L){
+  if(picked) return;
+  picked=L;
+  var q=byId[queue[pos]], ok=L===q.answer;
+  var prevErr = latest[q.id] ? latest[q.id].errorType : q.defaultError;
+  latest[q.id]={chosen:L,correct:ok,errorType:prevErr};
+  runResults.push({id:q.id,chosen:L,correct:ok});
+  render(true);
+}
+function setErr(t){ latest[queue[pos]].errorType=t; render(true); }
+function setErrId(id,t){ latest[id].errorType=t; render(true); }
+function next(){ if(pos+1<queue.length){ pos++; picked=null; } else { finished=true; } render(); }
+function quit(){ queue=null; finished=false; picked=null; render(); }
+
+render();
+</script>
+</body>
+</html>
