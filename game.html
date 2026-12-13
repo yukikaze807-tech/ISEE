@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>ISEE 天平对决</title>
+<style>
+  :root{
+    --bg:#f4f4f1; --panel:#ffffff; --ink:#1b1e24; --muted:#5c6470;
+    --line:#d9dcd6; --line-strong:#b9beb4;
+    --a:#1d5fc4; --a-bg:#e7effb;
+    --b:#c2540a; --b-bg:#fbeee2;
+    --accent:#1d5fc4; --accent-ink:#ffffff;
+    --good:#177245; --good-bg:#e2f2e7;
+    --bad:#b3261e; --bad-bg:#fbe7e5;
+    --brass:#8a6d1f; --trial-bg:#f0efe9;
+    --chip:#eceee9;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14161a; --panel:#1e2127; --ink:#eceef2; --muted:#a3abb8;
+      --line:#333842; --line-strong:#4a515e;
+      --a:#7db1f2; --a-bg:#1c2c47;
+      --b:#f0a35e; --b-bg:#3d2a17;
+      --accent:#2f6fd6; --accent-ink:#ffffff;
+      --good:#5fce8f; --good-bg:#173325;
+      --bad:#f28b82; --bad-bg:#3d1e1c;
+      --brass:#d8b45a; --trial-bg:#23262d;
+      --chip:#2a2e36;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+    font-size:16px; line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit; cursor:pointer; min-height:44px}
+  button:focus-visible{outline:3px solid var(--a); outline-offset:2px}
+  .wrap{max-width:720px; margin:0 auto; padding:20px 16px 40px}
+  [hidden]{display:none !important}
+
+  /* ---------- start ---------- */
+  .start{padding-top:8vh}
+  .kicker{font-size:13px; letter-spacing:.14em; color:var(--muted); margin:0 0 10px}
+  h1{font-size:40px; line-height:1.15; margin:0 0 14px; font-weight:800; letter-spacing:.01em}
+  .lede{font-size:18px; margin:0 0 8px}
+  .lede b{color:var(--a)}
+  .sub{color:var(--muted); margin:0 0 26px}
+  .chapters{border-top:1px solid var(--line); margin:0 0 28px; padding:0; list-style:none}
+  .chapters li{display:flex; justify-content:space-between; gap:12px; padding:11px 2px; border-bottom:1px solid var(--line); font-size:15px}
+  .chapters .n{color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap}
+  .big-btn{
+    display:block; width:100%; padding:15px 20px; border:0; border-radius:12px;
+    background:var(--accent); color:var(--accent-ink); font-size:18px; font-weight:700;
+  }
+  .big-btn:active{transform:translateY(1px)}
+  .rules{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:22px 0 0}
+  .rules>div{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px}
+  .rules .t{font-weight:700; font-size:15px; margin-bottom:2px}
+  .rules .d{font-size:13px; color:var(--muted); line-height:1.45}
+
+  /* ---------- hud ---------- */
+  .hud{display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-size:14px; margin-bottom:10px}
+  .hud .prog{font-weight:700; font-variant-numeric:tabular-nums}
+  .hud .stat{color:var(--muted); font-variant-numeric:tabular-nums}
+  .hud .stat b{color:var(--ink); font-weight:700}
+  .hearts{margin-left:auto; font-size:17px; letter-spacing:2px; line-height:1}
+  .hearts .off{opacity:.22}
+  .bar{height:6px; background:var(--chip); border-radius:3px; overflow:hidden; margin-bottom:18px}
+  .bar i{display:block; height:100%; background:var(--accent); width:0; transition:width .45s ease}
+  .chapter{font-size:13px; color:var(--muted); margin:0 0 6px}
+  .chapter b{color:var(--ink)}
+  .condition{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:12px 16px; font-size:17px; font-weight:600; text-align:center; margin-bottom:14px;
+  }
+  .condition .tag{display:block; font-size:12px; font-weight:400; color:var(--muted); letter-spacing:.12em; margin-bottom:2px}
+
+  /* ---------- pans + balance ---------- */
+  .pans{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .pan{border:1.5px solid var(--line-strong); border-radius:14px; padding:14px 12px 12px; text-align:center; background:var(--panel); min-height:118px; display:flex; flex-direction:column; justify-content:center; gap:6px}
+  .pan.a{border-color:var(--a); background:var(--a-bg)}
+  .pan.b{border-color:var(--b); background:var(--b-bg)}
+  .pan .col{font-size:12px; letter-spacing:.14em; font-weight:700}
+  .pan.a .col{color:var(--a)} .pan.b .col{color:var(--b)}
+  .pan .expr{font-size:21px; font-weight:700; line-height:1.35; overflow-wrap:anywhere}
+  .pan .expr.long{font-size:16px; font-weight:600}
+  .pan .val{font-size:15px; font-variant-numeric:tabular-nums; min-height:22px; color:var(--muted)}
+  .pan .val b{color:var(--ink); font-size:17px}
+  .balance{display:block; width:100%; max-width:520px; margin:2px auto 4px}
+  #beam{transform-origin:180px 34px; transition:transform .6s cubic-bezier(.34,1.3,.5,1)}
+  #beam.tilt-a{transform:rotate(-6deg)}
+  #beam.tilt-b{transform:rotate(6deg)}
+  #beam.wobble{animation:wobble 1.1s ease-in-out}
+  @keyframes wobble{
+    0%{transform:rotate(0)} 20%{transform:rotate(-6deg)} 45%{transform:rotate(6deg)}
+    68%{transform:rotate(-3.5deg)} 86%{transform:rotate(2deg)} 100%{transform:rotate(0)}
+  }
+  #qmark{opacity:0; transition:opacity .3s ease .55s}
+  #qmark.show{opacity:1}
+  @media (prefers-reduced-motion: reduce){
+    #beam{transition:none} #beam.wobble{animation:none} .bar i{transition:none}
+  }
+
+  /* ---------- trial ---------- */
+  .trial-toggle{
+    width:100%; padding:12px 16px; border:1.5px dashed var(--line-strong); border-radius:12px;
+    background:transparent; color:var(--ink); font-weight:700; font-size:16px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .trial-toggle .hint{font-weight:400; font-size:13px; color:var(--muted)}
+  .trial{background:var(--trial-bg); border:1px solid var(--line); border-radius:12px; padding:14px; margin-top:10px}
+  .trial p{margin:0 0 10px; font-size:14px; color:var(--muted)}
+  .trial-btns{display:flex; flex-wrap:wrap; gap:8px}
+  .trial-btns button{
+    padding:9px 14px; border-radius:999px; border:1.5px solid var(--line-strong);
+    background:var(--panel); color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums;
+  }
+  .trial-btns button.active{border-color:var(--accent); background:var(--a-bg); color:var(--a)}
+  .trial-out{margin-top:12px; font-size:16px; font-variant-numeric:tabular-nums; min-height:26px}
+  .trial-out .rel{display:inline-block; padding:1px 10px; border-radius:999px; background:var(--chip); font-weight:700; margin-left:6px; font-size:14px}
+  .trial-log{margin:10px 0 0; padding:0; list-style:none; font-size:14px; color:var(--muted); font-variant-numeric:tabular-nums}
+  .trial-log li{padding:3px 0; border-top:1px solid var(--line)}
+
+  /* ---------- bets ---------- */
+  .bet-label{font-size:14px; color:var(--muted); margin:20px 0 8px}
+  .bets{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .bet{
+    display:flex; align-items:center; gap:10px; text-align:left;
+    padding:13px 14px; border-radius:12px; border:1.5px solid var(--line-strong);
+    background:var(--panel); color:var(--ink); font-size:15.5px; font-weight:600; line-height:1.35;
+  }
+  .bet .letter{
+    flex:0 0 auto; width:30px; height:30px; border-radius:50%;
+    display:grid; place-items:center; font-weight:800; font-size:15px;
+    background:var(--chip); color:var(--ink);
+  }
+  .bet[data-choice="A"] .letter{background:var(--a-bg); color:var(--a)}
+  .bet[data-choice="B"] .letter{background:var(--b-bg); color:var(--b)}
+  .bet:not(:disabled):active{transform:translateY(1px)}
+  .bet:disabled{cursor:default; opacity:.55}
+  .bet.right{border-color:var(--good); background:var(--good-bg); opacity:1}
+  .bet.wrong{border-color:var(--bad); background:var(--bad-bg); opacity:1}
+
+  /* ---------- feedback ---------- */
+  .feedback{margin-top:18px; border-radius:14px; padding:16px; border:1.5px solid var(--line)}
+  .feedback.good{background:var(--good-bg); border-color:var(--good)}
+  .feedback.bad{background:var(--bad-bg); border-color:var(--bad)}
+  .feedback .verdict{font-size:19px; font-weight:800; margin:0 0 6px}
+  .feedback.good .verdict{color:var(--good)} .feedback.bad .verdict{color:var(--bad)}
+  .feedback .decisive{font-weight:700; margin:0 0 10px; font-variant-numeric:tabular-nums}
+  .feedback p{margin:0 0 8px}
+  .feedback .lbl{font-weight:700}
+  .feedback .trap{color:var(--muted); font-size:15px}
+  .next-btn{margin-top:12px}
+
+  /* ---------- settlement ---------- */
+  .settle{padding-top:6vh}
+  .settle h2{font-size:32px; margin:0 0 6px}
+  .score-big{font-size:56px; font-weight:800; line-height:1.1; font-variant-numeric:tabular-nums}
+  .score-big small{font-size:18px; color:var(--muted); font-weight:600}
+  .settle-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:20px 0}
+  .settle-stats>div{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px; text-align:center}
+  .settle-stats .v{font-size:24px; font-weight:800; font-variant-numeric:tabular-nums}
+  .settle-stats .k{font-size:13px; color:var(--muted)}
+  .wrong-list{margin:0 0 22px; padding:0; list-style:none; border-top:1px solid var(--line)}
+  .wrong-list li{display:flex; justify-content:space-between; gap:12px; padding:10px 2px; border-bottom:1px solid var(--line); font-size:15px}
+  .wrong-list .ans{color:var(--bad); font-weight:700; white-space:nowrap}
+  .comment{font-size:17px; margin:0 0 24px}
+  h3{font-size:16px; margin:0 0 8px}
+  .foot{margin-top:26px; font-size:13px; color:var(--muted); text-align:center}
+
+  @media (max-width:430px){
+    h1{font-size:34px}
+    .pan .expr{font-size:19px}
+    .pan .expr.long{font-size:15px}
+    .bet{font-size:14.5px; padding:12px 11px}
+    .rules{grid-template-columns:1fr}
+    .rules>div{display:flex; gap:12px; align-items:baseline}
+    .rules .t{flex:0 0 86px; white-space:nowrap}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- 开场 -->
+  <section id="screen-start" class="start">
+    <p class="kicker">ISEE · QUANTITATIVE COMPARISON</p>
+    <h1>天平对决</h1>
+    <p class="lede">天平两端是 Column A 和 Column B。<b>先用试值器探一探</b>，再押哪边重、一样重，还是根本定不下来。</p>
+    <p class="sub">15 关，3 颗心。押对 +100 分，押错扣一颗心。试值不扣分——换一个值大小就翻了，那多半要押 D。</p>
+    <ul class="chapters">
+      <li><span>第一章 · 换算热身</span><span class="n">5 关</span></li>
+      <li><span>第二章 · 百分数与概率</span><span class="n">3 关</span></li>
+      <li><span>第三章 · 条件陷阱</span><span class="n">5 关</span></li>
+      <li><span>第四章 · 高手关</span><span class="n">2 关</span></li>
+    </ul>
+    <button class="big-btn" id="btn-start" type="button">开始对决</button>
+    <div class="rules">
+      <div><div class="t">先试再押</div><div class="d">每关都能代几个值看两边数值，免费。</div></div>
+      <div><div class="t">D 不是认输</div><div class="d">大小随取值翻转时，D 就是正确答案。</div></div>
+      <div><div class="t">顺序固定</div><div class="d">A 更大 / B 更大 / 相等 / 无法确定，和真题一致。</div></div>
+    </div>
+  </section>
+
+  <!-- 游戏 -->
+  <section id="screen-game" hidden>
+    <div class="hud">
+      <span class="prog" id="hud-prog">第 1 / 15 关</span>
+      <span class="stat">得分 <b id="hud-score">0</b></span>
+      <span class="stat">连对 <b id="hud-streak">0</b></span>
+      <span class="hearts" id="hud-hearts" aria-label="剩余生命"></span>
+    </div>
+    <div class="bar"><i id="bar-fill"></i></div>
+
+    <p class="chapter" id="chapter"></p>
+    <div class="condition"><span class="tag">条件</span><span id="condition"></span></div>
+
+    <div class="pans">
+      <div class="pan a">
+        <div class="col">COLUMN A</div>
+        <div class="expr" id="expr-a"></div>
+        <div class="val" id="val-a"></div>
+      </div>
+      <div class="pan b">
+        <div class="col">COLUMN B</div>
+        <div class="expr" id="expr-b"></div>
+        <div class="val" id="val-b"></div>
+      </div>
+    </div>
+
+    <svg class="balance" viewBox="0 0 360 132" role="img" aria-label="天平">
+      <g id="beam">
+        <line x1="42" y1="34" x2="318" y2="34" stroke="var(--brass)" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="42" cy="34" r="6" fill="var(--brass)"/>
+        <circle cx="318" cy="34" r="6" fill="var(--brass)"/>
+        <line x1="42" y1="34" x2="18" y2="78" stroke="var(--muted)" stroke-width="2"/>
+        <line x1="42" y1="34" x2="66" y2="78" stroke="var(--muted)" stroke-width="2"/>
+        <path d="M8 78 A34 34 0 0 0 76 78 Z" fill="var(--a-bg)" stroke="var(--a)" stroke-width="2.5"/>
+        <line x1="318" y1="34" x2="294" y2="78" stroke="var(--muted)" stroke-width="2"/>
+        <line x1="318" y1="34" x2="342" y2="78" stroke="var(--muted)" stroke-width="2"/>
+        <path d="M284 78 A34 34 0 0 0 352 78 Z" fill="var(--b-bg)" stroke="var(--b)" stroke-width="2.5"/>
+      </g>
+      <line x1="180" y1="34" x2="180" y2="112" stroke="var(--brass)" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="180" cy="34" r="8" fill="var(--panel)" stroke="var(--brass)" stroke-width="4"/>
+      <line x1="140" y1="118" x2="220" y2="118" stroke="var(--brass)" stroke-width="6" stroke-linecap="round"/>
+      <text id="qmark" x="180" y="86" text-anchor="middle" font-size="34" font-weight="800" fill="var(--muted)">?</text>
+    </svg>
+
+    <button class="trial-toggle" id="trial-toggle" type="button" aria-expanded="false">
+      <span>试一试</span><span class="hint">代个值看看 · 不扣分</span>
+    </button>
+    <div class="trial" id="trial-panel" hidden>
+      <p id="trial-note"></p>
+      <div class="trial-btns" id="trial-btns"></div>
+      <div class="trial-out" id="trial-out" aria-live="polite"></div>
+      <ul class="trial-log" id="trial-log"></ul>
+    </div>
+
+    <p class="bet-label">押哪边？</p>
+    <div class="bets" id="bets">
+      <button class="bet" type="button" data-choice="A"><span class="letter">A</span><span>Column A 的值更大</span></button>
+      <button class="bet" type="button" data-choice="B"><span class="letter">B</span><span>Column B 的值更大</span></button>
+      <button class="bet" type="button" data-choice="C"><span class="letter">C</span><span>两者相等</span></button>
+      <button class="bet" type="button" data-choice="D"><span class="letter">D</span><span>给的信息无法确定</span></button>
+    </div>
+
+    <div class="feedback" id="feedback" hidden aria-live="polite">
+      <p class="verdict" id="fb-verdict"></p>
+      <p class="decisive" id="fb-decisive"></p>
+      <p><span class="lbl">解析：</span><span id="fb-solution"></span></p>
+      <p class="trap"><span class="lbl">易错点：</span><span id="fb-trap"></span></p>
+      <button class="big-btn next-btn" id="btn-next" type="button">下一关</button>
+    </div>
+  </section>
+
+  <!-- 结算 -->
+  <section id="screen-settle" class="settle" hidden>
+    <p class="kicker" id="settle-kicker">对决结束</p>
+    <h2 id="settle-title">结算</h2>
+    <div class="score-big"><span id="settle-score">0</span> <small>分</small></div>
+    <div class="settle-stats">
+      <div><div class="v" id="settle-correct">0/15</div><div class="k">押对关数</div></div>
+      <div><div class="v" id="settle-streak">0</div><div class="k">最高连对</div></div>
+      <div><div class="v" id="settle-trials">0</div><div class="k">试值次数</div></div>
+    </div>
+    <p class="comment" id="settle-comment"></p>
+    <div id="wrong-wrap">
+      <h3>错在这几关</h3>
+      <ul class="wrong-list" id="wrong-list"></ul>
+    </div>
+    <button class="big-btn" id="btn-restart" type="button">重新开始</button>
+    <p class="foot">题目取自 ISEE 题库大小比较线（Q26–Q30、Q81–Q90）</p>
+  </section>
+
+</main>
+
+<script>
+var REL = { A:"A 更大", B:"B 更大", C:"两者相等", D:"无法确定" };
+
+/* 顺序由易到难；解析与易错点为题库原文 */
+var LEVELS = [
+  { id:81, chapter:"第一章 · 换算热身", condition:"无附加条件", a:"3/8", b:"0.375", answer:"C",
+    decisive:"决定性换算：3 ÷ 8 = 0.375，两边相等。",
+    solution:"3 ÷ 8 = 0.375，和 Column B 完全相等。",
+    trap:"凭感觉认为分数总比小数大 —— 3/8 换算成小数正好是 0.375，先换算再比较。",
+    note:"没有变量，先把两边换算成同一种形式。",
+    trials:[
+      {label:"算 A：3 ÷ 8", va:"0.375", vb:"0.375", rel:"C"},
+      {label:"算 B：0.375 = 375/1000", va:"3/8", vb:"3/8", rel:"C"}
+    ]},
+  { id:85, chapter:"第一章 · 换算热身", condition:"无附加条件", a:"4、8、12 的平均数", b:"5、7、12 的平均数", answer:"C", long:true,
+    decisive:"决定性换算：两组总和都是 24，平均数都是 8。",
+    solution:"Column A: (4 + 8 + 12) ÷ 3 = 24 ÷ 3 = 8；Column B: (5 + 7 + 12) ÷ 3 = 24 ÷ 3 = 8。两组总和都是 24，平均数相等。",
+    trap:"看到两组数字不同就默认平均数不同 —— 平均数只看总和与个数，两组总和一样就相等。",
+    note:"平均数先看总和，再除以个数。",
+    trials:[
+      {label:"先算总和", va:"4+8+12 = 24", vb:"5+7+12 = 24", rel:"C"},
+      {label:"再算平均数", va:"24 ÷ 3 = 8", vb:"24 ÷ 3 = 8", rel:"C"}
+    ]},
+  { id:84, chapter:"第一章 · 换算热身", condition:"无附加条件", a:"边长为 6 的正方形的周长", b:"边长为 6 的正方形的面积", answer:"B", long:true,
+    decisive:"决定性换算：周长 24，面积 36，B 更大。",
+    solution:"Column A（周长）: 6 × 4 = 24；Column B（面积）: 6 × 6 = 36。24 < 36，所以 Column B 更大。",
+    trap:"周长和面积单位不同就以为没法比 —— 题目比的是数值大小，直接算出 24 和 36 再比即可。",
+    note:"比的是数值，单位不同不影响比较。",
+    trials:[
+      {label:"算 A：周长", va:"6 × 4 = 24", vb:"?", rel:null},
+      {label:"算 B：面积", va:"24", vb:"6 × 6 = 36", rel:"B"}
+    ]},
+  { id:82, chapter:"第一章 · 换算热身", condition:"无附加条件", a:"5³", b:"3⁵", answer:"B",
+    decisive:"决定性换算：5³ = 125，3⁵ = 243，B 更大。",
+    solution:"Column A: 5³ = 125；Column B: 3⁵ = 243。125 < 243，所以 Column B 更大。",
+    trap:"只看底数 5 > 3 就选 (A) —— 指数的差距（5 次方对 3 次方）完全可以压过底数，必须两边都算出来。",
+    note:"底数大不一定赢，指数也在发力。两边都算。",
+    trials:[
+      {label:"算 A：5³", va:"5×5×5 = 125", vb:"?", rel:null},
+      {label:"算 B：3⁵", va:"125", vb:"3×3×3×3×3 = 243", rel:"B"}
+    ]},
+  { id:29, chapter:"第一章 · 换算热身", condition:"无附加条件", a:"60 的 20%", b:"20 的 60%", answer:"C",
+    decisive:"决定性换算：两边都是 12，相等。",
+    solution:"60 的 20% = 60 × 0.2 = 12；20 的 60% = 20 × 0.6 = 12。两者相等。一般地，a 的 b% 永远等于 b 的 a%。",
+    trap:"觉得大数的百分数一定更大就硬选——这类对称题算一遍只需几秒。",
+    note:"「a 的 b%」和「b 的 a%」，算一遍就知道。",
+    trials:[
+      {label:"算 A：60 × 0.2", va:"12", vb:"?", rel:null},
+      {label:"算 B：20 × 0.6", va:"12", vb:"12", rel:"C"}
+    ]},
+  { id:83, chapter:"第二章 · 百分数与概率", condition:"一件商品原价 200 元", a:"先降价 10%，再降价 10% 后的价格", b:"一次降价 20% 后的价格", answer:"A", long:true,
+    decisive:"决定性换算：162 元 vs 160 元，A 更大——第二次降价的基数变小了。",
+    solution:"Column A: 200 × 0.9 × 0.9 = 162；Column B: 200 × 0.8 = 160。162 > 160，所以 Column A 更大。",
+    trap:"以为两次降 10% 就等于一次降 20% —— 第二次降价的基数已经变小了，10% + 10% 只相当于降 19%，所以分两次降反而更贵。",
+    note:"连降两次，每次的基数都不一样。",
+    trials:[
+      {label:"算 A：200×0.9×0.9", va:"162 元", vb:"?", rel:null},
+      {label:"算 B：200×0.8", va:"162 元", vb:"160 元", rel:"A"}
+    ]},
+  { id:86, chapter:"第二章 · 百分数与概率", condition:"无附加条件", a:"从一副 52 张扑克牌中随机抽一张，抽到红桃的概率", b:"从同一副牌中随机抽一张，抽到 A 的概率", answer:"A", long:true,
+    decisive:"决定性换算：红桃 13/52，A 只有 4/52，A 更大。",
+    solution:"Column A: 红桃 13 张，概率 = 13/52 = 1/4；Column B: A 只有 4 张，概率 = 4/52 = 1/13。1/4 > 1/13，所以 Column A 更大。",
+    trap:"觉得「抽到 A」和「抽到红桃」都是小概率就差不多 —— 先数清有利结果数：13 张对 4 张，差了三倍多。",
+    note:"概率先数有利结果有几张。",
+    trials:[
+      {label:"数红桃", va:"13 张 → 13/52", vb:"?", rel:null},
+      {label:"数 A", va:"13/52 = 1/4", vb:"4 张 → 4/52 = 1/13", rel:"A"}
+    ]},
+  { id:27, chapter:"第二章 · 百分数与概率", condition:"三角形 PQR 中，∠P = 50°，∠Q = 65°", a:"边 PR 的长度", b:"边 PQ 的长度", answer:"C",
+    decisive:"决定性证明：∠R = 65° = ∠Q，PR 对 ∠Q、PQ 对 ∠R，等角对等边。",
+    solution:"∠R = 180 - 50 - 65 = 65° = ∠Q。等角对等边，所以 ∠Q 的对边 PR 与 ∠R 的对边 PQ 相等。",
+    trap:"边和角的对应关系搞反：边 PR 对的是 ∠Q，边 PQ 对的是 ∠R，先标清再比。",
+    note:"先求第三个角，再看每条边对着哪个角。",
+    trials:[
+      {label:"求 ∠R", va:"PR 对 ∠Q = 65°", vb:"∠R = 180−50−65 = 65°", rel:null},
+      {label:"对边关系", va:"PR 对 65°", vb:"PQ 对 ∠R = 65°", rel:"C"}
+    ]},
+  { id:30, chapter:"第三章 · 条件陷阱", condition:"x + y = 10", a:"x", b:"y", answer:"D",
+    decisive:"决定性试值：(6,4) 时 A 大、(4,6) 时 B 大、(5,5) 时相等——定不下来。",
+    solution:"x + y = 10 只定住了和：x = 6、y = 4 时 x 大；x = 4、y = 6 时 y 大；x = y = 5 时相等。三种情况都可能，无法确定。",
+    trap:"默认 x、y 都是正整数或默认 x 更大——题目没给的条件不能自己补。",
+    note:"条件只定住了和。试几组 (x, y) 看看。",
+    trials:[
+      {label:"(x, y) = (6, 4)", va:"6", vb:"4", rel:"A"},
+      {label:"(x, y) = (4, 6)", va:"4", vb:"6", rel:"B"},
+      {label:"(x, y) = (5, 5)", va:"5", vb:"5", rel:"C"}
+    ]},
+  { id:26, chapter:"第三章 · 条件陷阱", condition:"x > 0", a:"x²", b:"x", answer:"D",
+    decisive:"决定性试值：x = 0.5 时 B 大、x = 2 时 A 大——大小会翻，无法确定。",
+    solution:"代特殊值：x = 2 时 x^2 > x；x = 1/2 时 x^2 < x；x = 1 时相等。结论会变，所以无法确定。",
+    trap:"只代 x = 2 就选 (A)——大小比较题至少要试大于 1、等于 1、0 到 1 之间三种。",
+    note:"x > 0 包括比 1 小的数。三种都试试。",
+    trials:[
+      {label:"x = 0.5", va:"0.25", vb:"0.5", rel:"B"},
+      {label:"x = 1", va:"1", vb:"1", rel:"C"},
+      {label:"x = 2", va:"4", vb:"2", rel:"A"}
+    ]},
+  { id:88, chapter:"第三章 · 条件陷阱", condition:"x 是整数", a:"x²", b:"2x", answer:"D",
+    decisive:"决定性试值：x = 0 相等、x = 1 时 B 大、x = 3 时 A 大——无法确定。",
+    solution:"代值验证：x = 1 时，x² = 1 < 2x = 2，Column B 更大；x = 2 时，x² = 4 = 2x = 4，两者相等；x = 3 时，x² = 9 > 2x = 6，Column A 更大。三种情况都可能出现，所以无法确定。",
+    trap:"只代 x = 3 就选 (A)，或只代 x = 1 就选 (B) —— 代一个值不够，至少要试小于 2、等于 2、大于 2 三种情况。",
+    note:"整数也包括 0 和 1。别只试大数。",
+    trials:[
+      {label:"x = 0", va:"0", vb:"0", rel:"C"},
+      {label:"x = 1", va:"1", vb:"2", rel:"B"},
+      {label:"x = 3", va:"9", vb:"6", rel:"A"}
+    ]},
+  { id:87, chapter:"第三章 · 条件陷阱", condition:"x < −1", a:"|x|", b:"−x", answer:"C",
+    decisive:"决定性试值：x = −2 时两边都是 2；x < 0 时 |x| = −x 恒成立。",
+    solution:"代值验证：x = −2 时，|x| = 2，−x = 2，相等；x = −5 时，|x| = 5，−x = 5，也相等。证明：x < 0 时 |x| = −x 恒成立，所以两者永远相等。",
+    trap:"只代一个值就下结论，或把 |x| 当成 x —— 负数的绝对值等于它的相反数，这是定义，要先想起来。",
+    note:"负数的绝对值，和它的相反数比一比。",
+    trials:[
+      {label:"x = −2", va:"|−2| = 2", vb:"−(−2) = 2", rel:"C"},
+      {label:"x = −5", va:"|−5| = 5", vb:"−(−5) = 5", rel:"C"}
+    ]},
+  { id:28, chapter:"第三章 · 条件陷阱", condition:"a < b < 0", a:"a²", b:"b²", answer:"A",
+    decisive:"决定性试值：a = −3、b = −1 时 9 vs 1——负数绝对值大的，平方大。",
+    solution:"a < b < 0 说明 a 离 0 更远，|a| > |b|，平方后 a^2 > b^2。代值验证：a = -3、b = -2，9 > 4。",
+    trap:"凭「a 比 b 小」直觉选 (B)——负数平方后大小关系会反转。",
+    note:"两个都是负数。谁离 0 更远？",
+    trials:[
+      {label:"(a, b) = (−3, −1)", va:"9", vb:"1", rel:"A"},
+      {label:"(a, b) = (−2, −1)", va:"4", vb:"1", rel:"A"}
+    ]},
+  { id:89, chapter:"第四章 · 高手关", condition:"a + b = 8，且 a、b 均为正数", a:"ab", b:"16", answer:"D",
+    decisive:"决定性试值：a = b = 4 时相等，a = 2、b = 6 时 ab = 12 更小——无法确定。",
+    solution:"代值验证：a = b = 4 时，ab = 16，和 Column B 相等；a = 2、b = 6 时，ab = 12 < 16；a = 1、b = 7 时，ab = 7 < 16。ab 可以等于 16 也可以小于 16，所以无法确定。",
+    trap:"只想到 a = b = 4 的最大值情况就选 (C) —— 条件只给了和，没固定 a、b 各是多少，ab 小于 16 的情况大量存在。",
+    note:"和固定时，乘积在两数相等时最大。试试不相等的情况。",
+    trials:[
+      {label:"(a, b) = (4, 4)", va:"16", vb:"16", rel:"C"},
+      {label:"(a, b) = (2, 6)", va:"12", vb:"16", rel:"B"},
+      {label:"(a, b) = (1, 7)", va:"7", vb:"16", rel:"B"}
+    ]},
+  { id:90, chapter:"第四章 · 高手关", condition:"x > 1", a:"x + 1/x", b:"2", answer:"A",
+    decisive:"决定性试值：x = 1.01 时约 2.0001、x = 2 时 2.5；证明 x + 1/x − 2 = (x−1)²/x > 0。",
+    solution:"代值验证：x = 2 时，x + 1/x = 2.5 > 2；x = 4 时，4 + 1/4 = 4.25 > 2；x = 1.01 时，1.01 + 1/1.01 ≈ 2.0001 > 2。证明：x + 1/x − 2 = (x − 1)²/x，x > 1 时分子大于 0、分母大于 0，差恒大于 0，所以 Column A 恒大于 Column B。",
+    trap:"只代 x = 2 这种整数就选 (A) 虽然蒙对了，但没验证靠近 1 的值 —— x 越接近 1，两边越接近，至少要试一个 1.01 这样的小数才踏实。",
+    note:"x 越接近 1，两边越接近。试一个贴着 1 的值。",
+    trials:[
+      {label:"x = 1.01", va:"≈ 2.0001", vb:"2", rel:"A"},
+      {label:"x = 2", va:"2.5", vb:"2", rel:"A"},
+      {label:"x = 4", va:"4.25", vb:"2", rel:"A"}
+    ]}
+];
+
+var state = null;
+function $(id){ return document.getElementById(id); }
+function show(id){
+  ["screen-start","screen-game","screen-settle"].forEach(function(s){ $(s).hidden = (s !== id); });
+  window.scrollTo(0,0);
+}
+
+function startGame(){
+  state = { idx:0, score:0, streak:0, bestStreak:0, hearts:3, correct:0, trials:0, wrong:[], answered:false, triedThisLevel:false };
+  show("screen-game");
+  renderLevel();
+}
+
+function renderLevel(){
+  var lv = LEVELS[state.idx];
+  state.answered = false;
+  state.triedThisLevel = false;
+  $("hud-prog").textContent = "第 " + (state.idx+1) + " / " + LEVELS.length + " 关";
+  $("hud-score").textContent = state.score;
+  $("hud-streak").textContent = state.streak;
+  renderHearts();
+  $("bar-fill").style.width = (state.idx / LEVELS.length * 100) + "%";
+  $("chapter").innerHTML = "<b>" + lv.chapter + "</b> · Q" + lv.id;
+  $("condition").textContent = lv.condition;
+  $("expr-a").textContent = lv.a;
+  $("expr-b").textContent = lv.b;
+  $("expr-a").className = "expr" + (lv.long ? " long" : "");
+  $("expr-b").className = "expr" + (lv.long ? " long" : "");
+  $("val-a").innerHTML = "";
+  $("val-b").innerHTML = "";
+  var beam = $("beam");
+  beam.className.baseVal = "";
+  beam.removeAttribute("class");
+  $("qmark").classList.remove("show");
+
+  /* trial */
+  $("trial-panel").hidden = true;
+  $("trial-toggle").setAttribute("aria-expanded","false");
+  $("trial-note").textContent = lv.note;
+  $("trial-out").innerHTML = "";
+  $("trial-log").innerHTML = "";
+  var box = $("trial-btns");
+  box.innerHTML = "";
+  lv.trials.forEach(function(t, i){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = t.label;
+    btn.addEventListener("click", function(){ runTrial(t, btn); });
+    box.appendChild(btn);
+  });
+
+  /* bets */
+  var bets = document.querySelectorAll(".bet");
+  bets.forEach(function(b){
+    b.disabled = false;
+    b.classList.remove("right","wrong");
+  });
+  $("feedback").hidden = true;
+}
+
+function renderHearts(){
+  var h = "";
+  for (var i=0;i<3;i++) h += '<span class="' + (i < state.hearts ? "" : "off") + '">♥</span>';
+  $("hud-hearts").innerHTML = h;
+  $("hud-hearts").setAttribute("aria-label","剩余生命 " + state.hearts + " 颗心");
+}
+
+function runTrial(t, btn){
+  if (state.answered) return;
+  state.trials++;
+  state.triedThisLevel = true;
+  document.querySelectorAll("#trial-btns button").forEach(function(b){ b.classList.remove("active"); });
+  btn.classList.add("active");
+  $("val-a").innerHTML = "= <b>" + t.va + "</b>";
+  $("val-b").innerHTML = "= <b>" + t.vb + "</b>";
+  var relTxt = t.rel ? '<span class="rel">' + REL[t.rel] + "</span>" : "";
+  $("trial-out").innerHTML = t.label + "：A = " + t.va + "，B = " + t.vb + relTxt;
+  var li = document.createElement("li");
+  li.textContent = t.label + " → A = " + t.va + "，B = " + t.vb + (t.rel ? "（" + REL[t.rel] + "）" : "");
+  $("trial-log").appendChild(li);
+  /* beam hints at this trial only, resets on next trial */
+  var beam = $("beam");
+  beam.removeAttribute("class");
+  if (t.rel === "A") beam.setAttribute("class","tilt-a");
+  else if (t.rel === "B") beam.setAttribute("class","tilt-b");
+}
+
+function answer(choice){
+  if (state.answered) return;
+  state.answered = true;
+  var lv = LEVELS[state.idx];
+  var ok = (choice === lv.answer);
+  if (ok){
+    state.score += 100;
+    state.streak++;
+    state.bestStreak = Math.max(state.bestStreak, state.streak);
+    state.correct++;
+  } else {
+    state.streak = 0;
+    state.hearts--;
+    state.wrong.push(lv);
+  }
+  $("hud-score").textContent = state.score;
+  $("hud-streak").textContent = state.streak;
+  renderHearts();
+  $("bar-fill").style.width = ((state.idx+1) / LEVELS.length * 100) + "%";
+
+  document.querySelectorAll(".bet").forEach(function(b){
+    b.disabled = true;
+    if (b.dataset.choice === lv.answer) b.classList.add("right");
+    else if (b.dataset.choice === choice) b.classList.add("wrong");
+  });
+
+  var beam = $("beam");
+  beam.removeAttribute("class");
+  /* force reflow so wobble restarts */
+  void beam.getBoundingClientRect();
+  if (lv.answer === "A") beam.setAttribute("class","tilt-a");
+  else if (lv.answer === "B") beam.setAttribute("class","tilt-b");
+  else if (lv.answer === "D"){ beam.setAttribute("class","wobble"); $("qmark").classList.add("show"); }
+
+  var fb = $("feedback");
+  fb.hidden = false;
+  fb.className = "feedback " + (ok ? "good" : "bad");
+  $("fb-verdict").textContent = ok
+    ? "押对了，+100 分" + (state.streak >= 2 ? " · 连对 " + state.streak + " 关" : "")
+    : "押错了，扣一颗心。正确答案是 " + lv.answer + "（" + REL[lv.answer] + "）";
+  $("fb-decisive").textContent = lv.decisive;
+  $("fb-solution").textContent = lv.solution;
+  $("fb-trap").textContent = lv.trap;
+  var last = (state.idx === LEVELS.length - 1) || state.hearts <= 0;
+  $("btn-next").textContent = last ? "看结算" : "下一关";
+  $("btn-next").focus({ preventScroll:true });
+  fb.scrollIntoView({ behavior:"smooth", block:"nearest" });
+}
+
+function next(){
+  if (state.hearts <= 0 || state.idx === LEVELS.length - 1){ settle(); return; }
+  state.idx++;
+  renderLevel();
+  window.scrollTo(0,0);
+}
+
+function settle(){
+  show("screen-settle");
+  var attempted = state.correct + state.wrong.length;
+  var cleared = state.hearts > 0;
+  $("settle-kicker").textContent = cleared ? "15 关全部打完" : "心扣完了，提前结算";
+  $("settle-title").textContent = cleared ? "天平站稳了" : "天平翻了，再来一局";
+  $("settle-score").textContent = state.score;
+  $("settle-correct").textContent = state.correct + "/" + attempted;
+  $("settle-streak").textContent = state.bestStreak;
+  $("settle-trials").textContent = state.trials;
+
+  var comment;
+  if (state.correct === 15) comment = "全对。试值、翻转、无法确定，这套判断你已经吃透了。";
+  else if (state.correct >= 12) comment = "很稳。错的那几关多半是条件陷阱，回头把试值多代一组就好。";
+  else if (state.correct >= 9) comment = "过半了。记住一条：只代一个值就下结论，是这类题最大的坑。";
+  else if (state.correct >= 5) comment = "热身完成。下一局每关先试两个值再押，尤其留意大小会不会翻。";
+  else comment = "先别急着押。把试值器用满——换个值大小就翻了，就押 D。";
+  if (state.trials === 0) comment += " 这局你一次试值都没用，下一局试试先探再押。";
+  $("settle-comment").textContent = comment;
+
+  var list = $("wrong-list");
+  list.innerHTML = "";
+  $("wrong-wrap").hidden = state.wrong.length === 0;
+  state.wrong.forEach(function(lv){
+    var li = document.createElement("li");
+    li.innerHTML = "<span>Q" + lv.id + " · " + lv.a + " vs " + lv.b + "</span>" +
+                   '<span class="ans">' + lv.answer + " · " + REL[lv.answer] + "</span>";
+    list.appendChild(li);
+  });
+}
+
+$("btn-start").addEventListener("click", startGame);
+$("btn-restart").addEventListener("click", startGame);
+$("btn-next").addEventListener("click", next);
+$("trial-toggle").addEventListener("click", function(){
+  var panel = $("trial-panel");
+  panel.hidden = !panel.hidden;
+  this.setAttribute("aria-expanded", String(!panel.hidden));
+});
+document.querySelectorAll(".bet").forEach(function(b){
+  b.addEventListener("click", function(){ answer(b.dataset.choice); });
+});
+</script>
+</body>
+</html>
