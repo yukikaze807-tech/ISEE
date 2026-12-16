@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="真实双色球模拟器：真实规则摇奖、20组覆盖均衡选号、虚拟本金与资金曲线、3541期全量频率图、三策略对照实验。模拟娱乐，不是预测。">
+<link rel="icon" href="data:,">
+<title>真实双色球模拟器</title>
+<style>
+:root{
+  --bg:#f4f5f7; --card:#ffffff; --ink:#191c20; --muted:#5f6670; --line:#dde1e6;
+  --red:#d92d20; --red-soft:#fdeceb; --blue:#175cd3; --blue-soft:#e8effc;
+  --green:#067647; --green-soft:#e6f4ec; --amber:#b54708; --amber-soft:#fdf0e2;
+  --chip:#eceef1; --btn:#191c20; --btn-ink:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#111317; --card:#1b1e24; --ink:#eef0f3; --muted:#9aa3ae; --line:#2c313a;
+    --red:#f04438; --red-soft:#3a1d1a; --blue:#4c8dff; --blue-soft:#1b2a45;
+    --green:#32c48d; --green-soft:#14302a; --amber:#f0a04b; --amber-soft:#3a2a16;
+    --chip:#262b33; --btn:#eef0f3; --btn-ink:#14171b;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.wrap{max-width:880px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:24px;margin:4px 0 4px;letter-spacing:.01em}
+h2{font-size:17px;margin:0 0 10px}
+h3{font-size:14px;margin:14px 0 6px}
+p{margin:6px 0}
+.sub{color:var(--muted);font-size:13.5px;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.note{font-size:13px;color:var(--muted)}
+.warn{background:var(--amber-soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
+nav.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+nav.chips a{display:inline-flex;align-items:center;min-height:36px;padding:6px 14px;border-radius:999px;
+  background:var(--chip);color:var(--ink);text-decoration:none;font-size:13.5px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);min-height:40px;padding:8px 16px;font-size:14.5px}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--btn);color:var(--btn-ink);border-color:var(--btn);font-weight:600}
+button.red-btn{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.small{min-height:36px;padding:5px 12px;font-size:13.5px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+input,select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);
+  border-radius:9px;min-height:40px;padding:7px 10px}
+input[type=number]{width:110px;font-variant-numeric:tabular-nums}
+label{font-size:13.5px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--chip);border-radius:10px;padding:10px 12px}
+.stat .k{font-size:12.5px;color:var(--muted)}
+.stat .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.pos{color:var(--green)} .neg{color:var(--red)}
+.balls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.ball{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;color:#fff;flex:none}
+.ball.r{background:var(--red)} .ball.b{background:var(--blue)}
+.ball.empty{background:var(--chip);color:var(--muted)}
+.ball.pop{animation:pop .35s ease}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.ball.pop{animation:none} html{scroll-behavior:auto}}
+.ticket{display:flex;align-items:center;gap:6px;padding:7px 4px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ticket:last-child{border-bottom:none}
+.ticket .idx{color:var(--muted);font-size:12.5px;width:20px;font-variant-numeric:tabular-nums}
+.mball{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;flex:none;
+  background:var(--red-soft);color:var(--red);border:1px solid transparent}
+.mball.b{background:var(--blue-soft);color:var(--blue)}
+.mball.hit-r{background:var(--red);color:#fff}
+.mball.hit-b{background:var(--blue);color:#fff}
+.ticket .res{margin-left:auto;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ticket .res.win{color:var(--green);font-weight:700}
+.ticket button{margin-left:2px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+table.strat th,table.strat td{white-space:nowrap}
+table.strat td:first-child{white-space:normal}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600;font-size:13px}
+svg.chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:6px 0}
+.legend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.pickgrid{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.pick{width:40px;height:40px;min-height:40px;border-radius:50%;padding:0;font-weight:600;font-variant-numeric:tabular-nums}
+.pick.sel-r{background:var(--red);color:#fff;border-color:var(--red)}
+.pick.sel-b{background:var(--blue);color:#fff;border-color:var(--blue)}
+.log{font-size:13.5px;background:var(--chip);border-radius:10px;padding:10px 12px;min-height:44px}
+.flex{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grow{flex:1}
+footer{color:var(--muted);font-size:13px;margin-top:22px;line-height:1.7}
+.hidden{display:none!important}
+.progress{height:8px;background:var(--chip);border-radius:99px;overflow:hidden;margin:8px 0}
+.progress>div{height:100%;background:var(--blue);width:0%}
+@media (max-width:560px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .ball{width:40px;height:40px;font-size:16px}
+  h1{font-size:21px}
+  th,td{padding:7px 4px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>真实双色球模拟器</h1>
+<p class="sub">真实规则、真实历史频率、虚拟本金。连开 1000 期看看长期到底亏多少——数字自己说话。</p>
+<div class="warn"><strong>先说实话：</strong>这里没有预测，也没有必中。覆盖均衡只是让 20 组号码分布得更均匀（比如蓝球全覆盖、每期至少中一个六等奖），<strong>不提高一等奖概率</strong>。历史冷热是随机波动，下一期与过去无关。</div>
+
+<nav class="chips">
+  <a href="#draw">摇奖模拟</a><a href="#tickets">我的 20 组</a><a href="#bank">虚拟本金</a>
+  <a href="#freq">3541 期频率</a><a href="#prob">概率</a><a href="#strategy">三策略对照</a><a href="#real">真实开奖核对</a>
+</nav>
+
+<!-- 摇奖 -->
+<section class="card" id="draw">
+  <h2>摇奖模拟</h2>
+  <p class="note">6 个红球（01–33）+ 1 个蓝球（01–16），每注 2 元，你的 20 组每期共 40 元。开奖后自动按真实奖级结算到虚拟本金。</p>
+  <div class="balls" id="drawBalls" aria-live="polite"></div>
+  <div class="btnrow">
+    <button class="red-btn" id="btnOne">开 1 期</button>
+    <button id="btn10">连开 10 期</button>
+    <button id="btn100">连开 100 期</button>
+    <button id="btn1000">连开 1000 期</button>
+  </div>
+  <div class="log" id="drawLog">还没开奖。点「开 1 期」逐个出球，或连开多期直接看长期结果。</div>
+</section>
+
+<!-- 票面 -->
+<section class="card" id="tickets">
+  <h2>我的 20 组</h2>
+  <div class="btnrow">
+    <button class="primary" id="btnBalanced">生成覆盖均衡 20 组</button>
+    <button id="btnRandom">纯机选 20 组</button>
+  </div>
+  <p class="note" id="ticketNote">默认票面为 2026-12-17 第 2026145 期选定的 20 组。覆盖均衡规则：每个红球出现 3–4 次、16 个蓝球全部覆盖、单组和值 78–128、奇数 2–4 个、三区各 1–3 个、无 4 连号、组间重叠 ≤3 个红球。点任意一组的「改」可手动选号。</p>
+  <div id="ticketList"></div>
+
+  <div id="picker" class="hidden">
+    <h3 id="pickerTitle">手动选号</h3>
+    <p class="note">选 6 个红球：<span id="pickRedCount">0/6</span></p>
+    <div class="pickgrid" id="pickReds"></div>
+    <p class="note">选 1 个蓝球：</p>
+    <div class="pickgrid" id="pickBlues"></div>
+    <div class="btnrow">
+      <button class="primary" id="pickApply">用这组</button>
+      <button id="pickRandom">机选一注</button>
+      <button id="pickCancel">取消</button>
+    </div>
+  </div>
+</section>
+
+<!-- 本金 -->
+<section class="card" id="bank">
+  <h2>虚拟本金</h2>
+  <div class="stats">
+    <div class="stat"><div class="k">当前本金</div><div class="v" id="stBank">¥10,000</div></div>
+    <div class="stat"><div class="k">累计盈亏</div><div class="v" id="stProfit">¥0</div></div>
+    <div class="stat"><div class="k">已开期数</div><div class="v" id="stPeriods">0</div></div>
+    <div class="stat"><div class="k">累计投入</div><div class="v" id="stSpent">¥0</div></div>
+    <div class="stat"><div class="k">累计奖金</div><div class="v" id="stWon">¥0</div></div>
+    <div class="stat"><div class="k">回报率</div><div class="v" id="stRoi">—</div></div>
+  </div>
+  <h3>资金曲线</h3>
+  <svg class="chart" id="curve" viewBox="0 0 640 200" role="img" aria-label="虚拟本金资金曲线"></svg>
+  <p class="note" id="curveNote">开奖后这里画出本金走势。进度保存在你自己的浏览器里，刷新不丢；换设备或清缓存会重置。</p>
+
+  <h3>各奖级命中（累计注数）</h3>
+  <table>
+    <thead><tr><th>奖级</th><th>条件</th><th>单注奖金</th><th>命中注数</th></tr></thead>
+    <tbody id="prizeTable"></tbody>
+  </table>
+  <p class="note">三至六等奖为真实固定奖金。一、二等奖是浮动奖，模拟里用下面的假设金额结算，真实开奖以官方公布为准。</p>
+  <div class="flex">
+    <label>假设一等奖（元）<br><input type="number" id="prize1" min="0" step="100000" value="8000000"></label>
+    <label>假设二等奖（元）<br><input type="number" id="prize2" min="0" step="10000" value="200000"></label>
+    <button id="btnPrize">保存假设奖金</button>
+  </div>
+  <div class="btnrow" style="margin-top:14px">
+    <button id="btnTopup">虚拟充值 ¥10,000</button>
+    <button id="btnReset">重置全部进度</button>
+  </div>
+  <p class="note">本金可以为负——那正是长期买彩票的真实写照，继续开下去看它能不能爬回来。</p>
+</section>
+
+<!-- 频率 -->
+<section class="card" id="freq">
+  <h2>3541 期全量频率</h2>
+  <p class="note">截至 2026-12-15 第 2026144 期（红球 10 13 27 30 31 32，蓝球 08），双色球自 2003 年开奖以来共 3541 期。虚线是理论期望：红球每个约 644 次，蓝球每个约 221 次。</p>
+  <div class="btnrow">
+    <button class="primary" id="freqRedBtn">红球 01–33</button>
+    <button id="freqBlueBtn">蓝球 01–16</button>
+  </div>
+  <svg class="chart" id="freqChart" viewBox="0 0 660 240" role="img" aria-label="历史开奖号码出现次数柱状图"></svg>
+  <div class="legend"><span><span class="sw" id="freqSw" style="background:var(--red)"></span><span id="freqLegend">红球出现次数</span></span><span>┄ 理论期望线</span></div>
+  <p id="freqText"></p>
+  <p class="note">红球最多 14 号（698 次）、最少 33 号（584 次）；蓝球最多 01 号（240 次）、最少 13 号（205 次）。这个差距大体就在随机波动范围内——追热号、等冷号「回补」都不会提高下一期的中奖概率，因为摇奖器没有记忆。</p>
+</section>
+
+<!-- 概率 -->
+<section class="card" id="prob">
+  <h2>概率摆明说</h2>
+  <table>
+    <thead><tr><th>项目</th><th>概率</th><th>换算</th></tr></thead>
+    <tbody>
+      <tr><td>单注中一等奖</td><td>1 / 17,721,088</td><td>约 1772 万分之一</td></tr>
+      <tr><td>20 注中一等奖（每期）</td><td>约 1 / 886,054</td><td>约 88.6 万分之一</td></tr>
+      <tr><td>单注中任意奖</td><td>约 6.71%</td><td>约每 15 注中 1 注</td></tr>
+      <tr><td>覆盖均衡 20 组每期保底</td><td>100% 至少一个六等奖</td><td>蓝球全覆盖，保底回 5 元</td></tr>
+      <tr><td>每期成本（20 注）</td><td>40 元</td><td>一周三期 120 元，一年约 6240 元</td></tr>
+    </tbody>
+  </table>
+  <p class="note">把买彩票当娱乐预算可以，当投资不行：先定死每期花多少，不加倍追号，不借钱买。</p>
+</section>
+
+<!-- 策略 -->
+<section class="card" id="strategy">
+  <h2>三策略对照实验</h2>
+  <p class="note">三种选号法各生成 20 注、固定票面，用同一批随机开奖连开 N 期（每期 40 元），看谁长期真的占便宜。实验不影响你的虚拟本金。</p>
+  <div class="flex">
+    <label>期数
+      <select id="stratN">
+        <option value="1000">1,000 期</option>
+        <option value="5000">5,000 期</option>
+        <option value="10000" selected>10,000 期</option>
+        <option value="20000">20,000 期</option>
+      </select>
+    </label>
+    <button class="primary" id="btnStrat">开始对照</button>
+  </div>
+  <div class="progress hidden" id="stratProgWrap"><div id="stratProg"></div></div>
+  <div id="stratOut"><p class="note">还没跑。建议先跑 10,000 期，这张表比任何「预测」都说明问题。</p></div>
+  <p class="note">说明：覆盖均衡靠蓝球全覆盖每期保底回 5 元，长期亏损会略小于另外两种，但一等奖概率三者完全相同；追热号按历史频率加权选号。单次实验结果有随机性，可多跑几次看。</p>
+</section>
+
+<!-- 真实核对 -->
+<section class="card" id="real">
+  <h2>真实开奖核对</h2>
+  <p>最新已核实一期：<strong>2026-12-15 第 2026144 期</strong></p>
+  <div class="balls" id="realBalls"></div>
+  <div class="log" id="realLog"></div>
+  <h3>手动输入最新开奖号核对</h3>
+  <p class="note">这个页面是静态的，不会自动更新开奖结果。开奖后把官方号码填进来，即可核对你当前 20 组中了什么（固定奖级按真实金额；一、二等奖为浮动奖，以官方公布为准）。</p>
+  <div class="flex" id="manualInputs"></div>
+  <div class="btnrow">
+    <button class="primary" id="btnManual">核对我的 20 组</button>
+    <button id="btnManualClear">清空</button>
+  </div>
+  <div class="log" id="manualLog">填入 6 个红球和 1 个蓝球后点核对。</div>
+</section>
+
+<footer>
+  <p>模拟娱乐，理性购彩。彩票是概率游戏，长期期望为负；请量力而行，不沉迷、不借贷购彩。未满 18 周岁禁止购彩。</p>
+  <p>历史频率数据截至 2026-12-15 第 2026144 期，共 3541 期。奖级规则按中国福利彩票双色球现行规则；一、二等奖为浮动奖，页面中的金额为模拟假设。</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- 数据 ---------- */
+var RED_FREQ=[684,668,646,634,635,675,662,653,657,659,618,629,647,698,621,623,676,672,647,661,600,689,605,619,628,685,659,587,601,650,607,667,584];
+var BLUE_FREQ=[240,212,221,219,220,219,219,208,217,206,229,230,205,220,238,238];
+var TOTAL_PERIODS=3541;
+var DEFAULT_TICKETS=[
+ [[6,10,13,16,22,29],3],[[1,8,11,12,25,32],9],[[5,14,15,24,26,28],11],[[4,9,17,23,24,30],4],
+ [[2,3,8,16,30,33],10],[[3,18,19,21,28,33],12],[[2,6,11,20,27,32],6],[[7,9,18,20,21,31],5],
+ [[4,7,10,12,17,31],7],[[5,6,19,20,26,27],8],[[1,8,14,19,25,29],14],[[1,4,13,22,23,26],16],
+ [[2,3,9,15,24,31],1],[[5,12,18,22,23,29],3],[[3,10,14,16,17,30],15],[[6,12,13,21,25,28],7],
+ [[4,7,11,15,17,32],6],[[2,5,21,27,30,33],13],[[1,14,19,22,27,32],10],[[11,13,16,23,26,33],2]
+];
+var REAL_LATEST={issue:"2026144",date:"2026-12-15",reds:[10,13,27,30,31,32],blue:8};
+var PRIZE_NAMES=["一等奖","二等奖","三等奖","四等奖","五等奖","六等奖"];
+var PRIZE_COND=["6红+蓝","6红","5红+蓝","5红 或 4红+蓝","4红 或 3红+蓝","蓝球命中"];
+var FIXED=[null,null,3000,200,10,5];
+
+/* ---------- 状态 ---------- */
+var LS_KEY="ssq-sim-v1";
+function freshState(){
+  return {bank:10000,initial:10000,periods:0,spent:0,won:0,
+    counts:[0,0,0,0,0,0],history:[10000],
+    tickets:JSON.parse(JSON.stringify(DEFAULT_TICKETS)),
+    prize1:8000000,prize2:200000,lastDraw:null};
+}
+var S=freshState();
+try{
+  var saved=localStorage.getItem(LS_KEY);
+  if(saved){var p=JSON.parse(saved); if(p&&p.tickets&&p.tickets.length===20) S=p;}
+}catch(e){}
+function save(){ try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){} }
+
+/* ---------- 工具 ---------- */
+function $(id){return document.getElementById(id);}
+function pad(n){return (n<10?"0":"")+n;}
+function fmt(n){return "¥"+Math.round(n).toLocaleString("zh-CN");}
+var randBuf=null,randPos=0;
+function randFloat(){
+  if(window.crypto&&crypto.getRandomValues){
+    if(!randBuf||randPos>=randBuf.length){randBuf=new Uint32Array(1024);crypto.getRandomValues(randBuf);randPos=0;}
+    return randBuf[randPos++]/4294967296;
+  }
+  return Math.random();
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(randFloat()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function randDraw(){
+  var pool=[];for(var i=1;i<=33;i++)pool.push(i);
+  shuffle(pool);
+  var reds=pool.slice(0,6).sort(function(a,b){return a-b;});
+  return {reds:reds,blue:1+Math.floor(randFloat()*16)};
+}
+function tierOf(ticket,draw){
+  var hit=0;for(var i=0;i<6;i++)if(draw.reds.indexOf(ticket[0][i])>=0)hit++;
+  var b=ticket[1]===draw.blue;
+  if(hit===6&&b)return 0; if(hit===6)return 1; if(hit===5&&b)return 2;
+  if(hit===5||(hit===4&&b))return 3; if(hit===4||(hit===3&&b))return 4;
+  if(b)return 5; return -1;
+}
+function prizeOf(tier){
+  if(tier<0)return 0;
+  if(tier===0)return S.prize1; if(tier===1)return S.prize2;
+  return FIXED[tier];
+}
+function settle(tickets,draw){
+  var total=0,tiers=[];
+  for(var i=0;i<tickets.length;i++){var t=tierOf(tickets[i],draw);tiers.push(t);total+=prizeOf(t);}
+  return {total:total,tiers:tiers};
+}
+
+/* ---------- 选号生成 ---------- */
+function ticketOk(reds){
+  var sum=0,odd=0,z=[0,0,0];
+  for(var i=0;i<6;i++){var n=reds[i];sum+=n;if(n%2)odd++;z[n<=11?0:(n<=22?1:2)]++;}
+  if(sum<78||sum>128)return false;
+  if(odd<2||odd>4)return false;
+  if(z[0]<1||z[0]>3||z[1]<1||z[1]>3||z[2]<1||z[2]>3)return false;
+  var run=1;for(var j=1;j<6;j++){if(reds[j]===reds[j-1]+1){run++;if(run>=4)return false;}else run=1;}
+  return true;
+}
+function overlap(a,b){var c=0;for(var i=0;i<6;i++)if(b.indexOf(a[i])>=0)c++;return c;}
+function weightedSample(weights,k){
+  var idx=[],w=weights.slice();
+  for(var s=0;s<k;s++){
+    var tot=0,i;for(i=0;i<33;i++)tot+=w[i];
+    var r=randFloat()*tot,pick=0;
+    for(i=0;i<33;i++){r-=w[i];if(r<=0){pick=i;break;}}
+    idx.push(pick+1);w[pick]=0;
+  }
+  return idx.sort(function(a,b){return a-b;});
+}
+function genBalanced(){
+  for(var restart=0;restart<300;restart++){
+    var counts=new Array(34).fill(0),tickets=[];
+    var blues=shuffle([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]
+      .concat(shuffle([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]).slice(0,4)));
+    var ok=true;
+    for(var i=0;i<20&&ok;i++){
+      var best=null,bestScore=-9999;
+      var slotsLeft=(20-i)*6;
+      var need3=0;for(var n=1;n<=33;n++)if(counts[n]<3)need3+=3-counts[n];
+      for(var a=0;a<400;a++){
+        var w=[];
+        for(var m=1;m<=33;m++){
+          if(counts[m]>=4)w.push(0);
+          else if(counts[m]<3)w.push(need3>=slotsLeft-6?60:8);
+          else w.push(1);
+        }
+        var cand=weightedSample(w,6);
+        if(!ticketOk(cand))continue;
+        var bad=false;
+        for(var t=0;t<tickets.length;t++)if(overlap(cand,tickets[t][0])>3){bad=true;break;}
+        if(bad)continue;
+        var score=0;for(var c=0;c<6;c++)score+=(3-Math.min(counts[cand[c]],3))*10-counts[cand[c]];
+        if(score>bestScore){bestScore=score;best=cand;if(a>60&&bestScore>=50)break;}
+      }
+      if(!best){ok=false;break;}
+      best.forEach(function(n){counts[n]++;});
+      tickets.push([best,blues[i]]);
+    }
+    if(!ok)continue;
+    var allOk=true;for(var q=1;q<=33;q++)if(counts[q]<3||counts[q]>4)allOk=false;
+    if(allOk)return tickets;
+  }
+  return null;
+}
+function genRandom(){
+  var out=[];
+  for(var i=0;i<20;i++){var d=randDraw();out.push([d.reds,d.blue]);}
+  return out;
+}
+function genHot(){
+  var out=[];
+  var bw=BLUE_FREQ.slice();
+  for(var i=0;i<20;i++){
+    var reds=weightedSample(RED_FREQ.map(function(f){return Math.pow(f/644,6);}),6);
+    var tot=bw.reduce(function(a,b){return a+b;},0),r=randFloat()*tot,blue=1;
+    for(var j=0;j<16;j++){r-=bw[j];if(r<=0){blue=j+1;break;}}
+    out.push([reds,blue]);
+  }
+  return out;
+}
+
+/* ---------- 渲染 ---------- */
+var highlightDraw=null, highlightTiers=null;
+function renderBalls(el,draw,animate){
+  el.innerHTML="";
+  var items=draw?draw.reds.map(function(n){return[n,"r"];} ).concat([[draw.blue,"b"]])
+    :[[null,"r"],[null,"r"],[null,"r"],[null,"r"],[null,"r"],[null,"r"],[null,"b"]];
+  items.forEach(function(it,i){
+    var s=document.createElement("span");
+    s.className="ball "+(it[0]===null?"empty":it[1])+(animate&&it[0]!==null?" pop":"");
+    if(animate)s.style.animationDelay=(i*0.28)+"s";
+    s.textContent=it[0]===null?"?":pad(it[0]);
+    el.appendChild(s);
+  });
+}
+function renderTickets(){
+  var box=$("ticketList");box.innerHTML="";
+  S.tickets.forEach(function(t,i){
+    var row=document.createElement("div");row.className="ticket";
+    var idx=document.createElement("span");idx.className="idx";idx.textContent=pad(i+1);row.appendChild(idx);
+    t[0].forEach(function(n){
+      var b=document.createElement("span");
+      b.className="mball"+(highlightDraw&&highlightDraw.reds.indexOf(n)>=0?" hit-r":"");
+      b.textContent=pad(n);row.appendChild(b);
+    });
+    var bb=document.createElement("span");
+    bb.className="mball b"+(highlightDraw&&highlightDraw.blue===t[1]?" hit-b":"");
+    bb.textContent=pad(t[1]);row.appendChild(bb);
+    var res=document.createElement("span");res.className="res";
+    if(highlightTiers){
+      var tier=highlightTiers[i];
+      if(tier>=0){res.className="res win";res.textContent=PRIZE_NAMES[tier]+" "+fmt(prizeOf(tier));}
+      else res.textContent="未中";
+    }
+    row.appendChild(res);
+    var edit=document.createElement("button");edit.className="small";edit.textContent="改";
+    edit.setAttribute("aria-label","手动修改第"+(i+1)+"组");
+    edit.onclick=function(){openPicker(i);};
+    row.appendChild(edit);
+    box.appendChild(row);
+  });
+}
+function renderStats(){
+  $("stBank").textContent=fmt(S.bank);
+  $("stBank").className="v"+(S.bank<0?" neg":"");
+  var profit=S.bank-S.initial;
+  $("stProfit").textContent=(profit>0?"+":"")+fmt(profit).replace("¥-","-¥");
+  $("stProfit").className="v "+(profit>0?"pos":(profit<0?"neg":""));
+  $("stPeriods").textContent=S.periods.toLocaleString("zh-CN");
+  $("stSpent").textContent=fmt(S.spent);
+  $("stWon").textContent=fmt(S.won);
+  $("stRoi").textContent=S.spent>0?((S.won/S.spent*100).toFixed(1)+"%"):"—";
+  var tb=$("prizeTable");tb.innerHTML="";
+  for(var i=0;i<6;i++){
+    var tr=document.createElement("tr");
+    tr.innerHTML="<td>"+PRIZE_NAMES[i]+"</td><td>"+PRIZE_COND[i]+"</td><td>"+
+      fmt(prizeOf(i))+(i<2?"（假设）":"")+"</td><td>"+S.counts[i].toLocaleString("zh-CN")+"</td>";
+    tb.appendChild(tr);
+  }
+  renderCurve();
+}
+function renderCurve(){
+  var svg=$("curve"),W=640,H=200,padL=8,padR=8,padT=14,padB=22;
+  var h=S.history;
+  if(h.length<2){
+    svg.innerHTML='<text x="320" y="100" text-anchor="middle" fill="var(--muted)" font-size="14">开奖后显示资金曲线</text>';
+    return;
+  }
+  var min=Math.min.apply(null,h.concat([S.initial,0])),max=Math.max.apply(null,h.concat([S.initial]));
+  if(max-min<100){max+=50;min-=50;}
+  function X(i){return padL+(W-padL-padR)*i/(h.length-1);}
+  function Y(v){return padT+(H-padT-padB)*(1-(v-min)/(max-min));}
+  var pts=h.map(function(v,i){return X(i).toFixed(1)+","+Y(v).toFixed(1);}).join(" ");
+  var last=h[h.length-1];
+  var col=last>=S.initial?"var(--green)":"var(--red)";
+  svg.innerHTML=
+    '<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+Y(S.initial)+'" y2="'+Y(S.initial)+'" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1"/>'+
+    (min<0?'<line x1="'+padL+'" x2="'+(W-padR)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="var(--line)" stroke-width="1"/>':"")+
+    '<polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round"/>'+
+    '<circle cx="'+X(h.length-1)+'" cy="'+Y(last)+'" r="4" fill="'+col+'"/>'+
+    '<text x="'+padL+'" y="12" fill="var(--muted)" font-size="12">最高 '+fmt(max)+'</text>'+
+    '<text x="'+(W-padR)+'" y="'+(H-6)+'" text-anchor="end" fill="var(--muted)" font-size="12">当前 '+fmt(last)+'（虚线=初始 '+fmt(S.initial)+'）</text>'+
+    '<text x="'+padL+'" y="'+(H-6)+'" fill="var(--muted)" font-size="12">最低 '+fmt(min)+'</text>';
+}
+function renderAll(){renderTickets();renderStats();}
+
+/* ---------- 开奖 ---------- */
+var drawing=false;
+function applyPeriods(n){
+  var lastDraw=null,lastTiers=null,totalWon=0,bestTier=-1;
+  var batchCounts=[0,0,0,0,0,0];
+  for(var i=0;i<n;i++){
+    var d=randDraw(),r=settle(S.tickets,d);
+    S.bank+=r.total-40;S.spent+=40;S.won+=r.total;S.periods++;
+    totalWon+=r.total;
+    r.tiers.forEach(function(t){if(t>=0){S.counts[t]++;batchCounts[t]++;if(bestTier<0||t<bestTier)bestTier=t;}});
+    S.history.push(S.bank);
+    lastDraw=d;lastTiers=r.tiers;
+  }
+  while(S.history.length>600){
+    S.history=S.history.filter(function(_,i){return i%2===0||i===S.history.length-1;});
+  }
+  S.lastDraw=lastDraw;
+  highlightDraw=lastDraw;highlightTiers=lastTiers;
+  save();renderAll();
+  return {totalWon:totalWon,batchCounts:batchCounts,bestTier:bestTier,lastDraw:lastDraw};
+}
+function describeBatch(n,res){
+  var parts=[];
+  for(var i=0;i<6;i++)if(res.batchCounts[i]>0)parts.push(PRIZE_NAMES[i]+"×"+res.batchCounts[i]);
+  var net=res.totalWon-40*n;
+  return "连开 "+n+" 期：投入 "+fmt(40*n)+"，奖金 "+fmt(res.totalWon)+
+    "，净"+(net>=0?"盈":"亏")+" "+fmt(Math.abs(net))+"。命中："+(parts.length?parts.join("、"):"无")+
+    "。当前本金 "+fmt(S.bank)+"。";
+}
+function setDrawBtns(dis){
+  ["btnOne","btn10","btn100","btn1000"].forEach(function(id){$(id).disabled=dis;});
+}
+$("btnOne").onclick=function(){
+  if(drawing)return;drawing=true;setDrawBtns(true);
+  var d=randDraw();
+  renderBalls($("drawBalls"),d,true);
+  $("drawLog").textContent="摇奖中…";
+  setTimeout(function(){
+    var r=settle(S.tickets,d);
+    S.bank+=r.total-40;S.spent+=40;S.won+=r.total;S.periods++;
+    r.tiers.forEach(function(t){if(t>=0)S.counts[t]++;});
+    S.history.push(S.bank);S.lastDraw=d;
+    highlightDraw=d;highlightTiers=r.tiers;
+    save();renderAll();
+    var wins=[];
+    r.tiers.forEach(function(t,i){if(t>=0)wins.push("第"+(i+1)+"组 "+PRIZE_NAMES[t]);});
+    $("drawLog").textContent="本期开奖：红球 "+d.reds.map(pad).join(" ")+"，蓝球 "+pad(d.blue)+
+      "。投入 ¥40，奖金 "+fmt(r.total)+"（"+(wins.length?wins.join("；"):"未中奖")+"）。当前本金 "+fmt(S.bank)+"。";
+    drawing=false;setDrawBtns(false);
+  },7*280+450);
+};
+[["btn10",10],["btn100",100],["btn1000",1000]].forEach(function(pair){
+  $(pair[0]).onclick=function(){
+    if(drawing)return;
+    var res=applyPeriods(pair[1]);
+    renderBalls($("drawBalls"),res.lastDraw,false);
+    $("drawLog").textContent=describeBatch(pair[1],res)+"（上方为最后一期号码，票面高亮按最后一期）";
+  };
+});
+
+/* ---------- 票面操作 ---------- */
+$("btnBalanced").onclick=function(){
+  var t=genBalanced();
+  if(!t){$("ticketNote").textContent="生成失败，请再点一次。";return;}
+  S.tickets=t;highlightDraw=null;highlightTiers=null;save();renderTickets();
+  var rc=new Array(34).fill(0),bc=new Array(17).fill(0);
+  t.forEach(function(x){x[0].forEach(function(n){rc[n]++;});bc[x[1]]++;});
+  var bluesCovered=bc.slice(1).filter(function(c){return c>0;}).length;
+  $("ticketNote").textContent="已生成覆盖均衡 20 组：红球每个出现 "+
+    Math.min.apply(null,rc.slice(1))+"–"+Math.max.apply(null,rc.slice(1))+
+    " 次，蓝球覆盖 "+bluesCovered+"/16（每期至少一个六等奖保底 5 元）。注意：这不提高一等奖概率。";
+};
+$("btnRandom").onclick=function(){
+  S.tickets=genRandom();highlightDraw=null;highlightTiers=null;save();renderTickets();
+  $("ticketNote").textContent="已纯机选 20 组。蓝球可能有重复或缺号，不保证保底；一等奖概率与覆盖均衡完全相同。";
+};
+
+/* 手动选号 */
+var pickIdx=-1,pickReds=[],pickBlue=null;
+function openPicker(i){
+  pickIdx=i;pickReds=S.tickets[i][0].slice();pickBlue=S.tickets[i][1];
+  $("picker").classList.remove("hidden");
+  $("pickerTitle").textContent="手动选号：第 "+(i+1)+" 组";
+  renderPicker();
+  $("picker").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function renderPicker(){
+  var rg=$("pickReds");rg.innerHTML="";
+  for(var n=1;n<=33;n++)(function(n){
+    var b=document.createElement("button");b.className="pick"+(pickReds.indexOf(n)>=0?" sel-r":"");
+    b.textContent=pad(n);
+    b.onclick=function(){
+      var at=pickReds.indexOf(n);
+      if(at>=0)pickReds.splice(at,1);
+      else if(pickReds.length<6)pickReds.push(n);
+      renderPicker();
+    };
+    rg.appendChild(b);
+  })(n);
+  var bg=$("pickBlues");bg.innerHTML="";
+  for(var m=1;m<=16;m++)(function(m){
+    var b=document.createElement("button");b.className="pick"+(pickBlue===m?" sel-b":"");
+    b.textContent=pad(m);
+    b.onclick=function(){pickBlue=m;renderPicker();};
+    bg.appendChild(b);
+  })(m);
+  $("pickRedCount").textContent=pickReds.length+"/6";
+  $("pickApply").disabled=!(pickReds.length===6&&pickBlue);
+}
+$("pickApply").onclick=function(){
+  S.tickets[pickIdx]=[pickReds.slice().sort(function(a,b){return a-b;}),pickBlue];
+  highlightDraw=null;highlightTiers=null;save();renderTickets();
+  $("picker").classList.add("hidden");
+};
+$("pickRandom").onclick=function(){var d=randDraw();pickReds=d.reds;pickBlue=d.blue;renderPicker();};
+$("pickCancel").onclick=function(){$("picker").classList.add("hidden");};
+
+/* ---------- 本金操作 ---------- */
+$("prize1").value=S.prize1;$("prize2").value=S.prize2;
+$("btnPrize").onclick=function(){
+  S.prize1=Math.max(0,parseInt($("prize1").value,10)||0);
+  S.prize2=Math.max(0,parseInt($("prize2").value,10)||0);
+  save();renderStats();renderTickets();
+};
+$("btnTopup").onclick=function(){
+  S.bank+=10000;S.initial+=10000;S.history.push(S.bank);save();renderStats();
+};
+var resetArmed=false;
+$("btnReset").onclick=function(){
+  if(!resetArmed){resetArmed=true;this.textContent="确定重置？再点一次清空"; 
+    var btn=this;setTimeout(function(){resetArmed=false;btn.textContent="重置全部进度";},3000);return;}
+  var keepTickets=S.tickets;
+  S=freshState();S.tickets=keepTickets;
+  highlightDraw=null;highlightTiers=null;
+  $("prize1").value=S.prize1;$("prize2").value=S.prize2;
+  renderBalls($("drawBalls"),null,false);
+  $("drawLog").textContent="已重置：本金回到 ¥10,000，票面保留。";
+  this.textContent="重置全部进度";resetArmed=false;
+  save();renderAll();checkReal();
+};
+
+/* ---------- 频率图 ---------- */
+function renderFreq(which){
+  var data=which==="red"?RED_FREQ:BLUE_FREQ;
+  var expected=which==="red"?TOTAL_PERIODS*6/33:TOTAL_PERIODS/16;
+  var color=which==="red"?"var(--red)":"var(--blue)";
+  var W=660,H=240,padB=26,padT=18;
+  var min=Math.min.apply(null,data),max=Math.max.apply(null,data);
+  var lo=0,hi=Math.ceil(max*1.18/10)*10;
+  function Y(v){return padT+(H-padT-padB)*(1-(v-lo)/(hi-lo));}
+  var bw=(W-16)/data.length;
+  var s="";
+  data.forEach(function(v,i){
+    var x=8+i*bw,h=(H-padB)-Y(v);
+    s+='<rect x="'+(x+1.5)+'" y="'+Y(v)+'" width="'+(bw-3)+'" height="'+h+'" rx="2" fill="'+color+'" opacity="'+(v===max||v===min?1:0.55)+'"><title>'+pad(i+1)+' 号：'+v+' 次</title></rect>';
+    s+='<text x="'+(x+bw/2)+'" y="'+(H-8)+'" text-anchor="middle" font-size="'+(data.length>20?9.5:11)+'" fill="var(--muted)">'+pad(i+1)+'</text>';
+    if(v===max||v===min)
+      s+='<text x="'+(x+bw/2)+'" y="'+(Y(v)-5)+'" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">'+v+'</text>';
+  });
+  s+='<line x1="8" x2="'+(W-8)+'" y1="'+Y(expected)+'" y2="'+Y(expected)+'" stroke="var(--ink)" stroke-dasharray="5 4" stroke-width="1.4"/>';
+  s+='<text x="'+(W-8)+'" y="'+(Y(expected)-6)+'" text-anchor="end" font-size="11.5" fill="var(--ink)">期望约 '+Math.round(expected)+' 次</text>';
+  $("freqChart").innerHTML=s;
+  $("freqSw").style.background=color;
+  $("freqLegend").textContent=(which==="red"?"红球":"蓝球")+"出现次数（最深的两根为最高/最低）";
+  var maxI=data.indexOf(max)+1,minI=data.indexOf(min)+1;
+  $("freqText").textContent=(which==="red"?"红球":"蓝球")+"：最高 "+pad(maxI)+" 号 "+max+
+    " 次，最低 "+pad(minI)+" 号 "+min+" 次，期望约 "+Math.round(expected)+" 次。";
+  $("freqRedBtn").className=which==="red"?"primary":"";
+  $("freqBlueBtn").className=which==="blue"?"primary":"";
+}
+$("freqRedBtn").onclick=function(){renderFreq("red");};
+$("freqBlueBtn").onclick=function(){renderFreq("blue");};
+
+/* ---------- 三策略 ---------- */
+var stratRunning=false;
+$("btnStrat").onclick=function(){
+  if(stratRunning)return;stratRunning=true;
+  var n=parseInt($("stratN").value,10);
+  var strategies=[
+    {name:"覆盖均衡",tickets:genBalanced()||genRandom()},
+    {name:"纯机选",tickets:genRandom()},
+    {name:"追热号",tickets:genHot()}
+  ];
+  strategies.forEach(function(s){s.won=0;s.counts=[0,0,0,0,0,0];s.best=-1;});
+  $("stratProgWrap").classList.remove("hidden");
+  $("btnStrat").disabled=true;
+  var done=0;
+  function chunk(){
+    var end=Math.min(n,done+1000);
+    for(var i=done;i<end;i++){
+      var d=randDraw();
+      strategies.forEach(function(s){
+        var r=settle(s.tickets,d);s.won+=r.total;
+        r.tiers.forEach(function(t){if(t>=0){s.counts[t]++;if(s.best<0||t<s.best)s.best=t;}});
+      });
+    }
+    done=end;
+    $("stratProg").style.width=(done/n*100)+"%";
+    if(done<n){setTimeout(chunk,0);return;}
+    var rows=strategies.map(function(s){
+      var spent=40*n,net=s.won-spent;
+      return "<tr><td>"+s.name+"</td><td>"+fmt(s.won)+"</td>"+
+        '<td class="'+(net>=0?"pos":"neg")+'">'+(net>=0?"+":"-")+fmt(Math.abs(net))+"</td>"+
+        "<td>"+(s.won/spent*100).toFixed(1)+"%</td>"+
+        "<td>"+(s.best>=0?PRIZE_NAMES[s.best]:"无")+"</td></tr>";
+    }).join("");
+    $("stratOut").innerHTML=
+      "<table class=\"strat\"><thead><tr><th>策略</th><th>奖金</th><th>净盈亏</th><th>回报率</th><th>最高奖级</th></tr></thead><tbody>"+
+      rows+"</tbody></table>"+
+      '<p class="note">连开 '+n.toLocaleString("zh-CN")+' 期（约 '+(n/156).toFixed(1)+' 年、每周三期），每种策略投入均为 '+fmt(40*n)+'。一、二等奖按假设奖金 '+
+      fmt(S.prize1)+" / "+fmt(S.prize2)+" 结算。再跑一次，排名可能就变了——这正是随机的样子。</p>";
+    $("stratProgWrap").classList.add("hidden");
+    $("btnStrat").disabled=false;stratRunning=false;
+  }
+  chunk();
+};
+
+/* ---------- 真实核对 ---------- */
+function checkAgainst(draw,label,logEl){
+  var r=settle(S.tickets,draw);
+  highlightDraw=draw;highlightTiers=r.tiers;renderTickets();
+  var wins=[];
+  r.tiers.forEach(function(t,i){if(t>=0)wins.push("第"+(i+1)+"组 "+PRIZE_NAMES[t]+"（"+fmt(prizeOf(t))+(t<2?"，假设":"")+"）");});
+  logEl.textContent=label+"：红球 "+draw.reds.map(pad).join(" ")+"，蓝球 "+pad(draw.blue)+
+    "。你的 20 组共中 "+wins.length+" 注，奖金合计 "+fmt(r.total)+
+    (wins.length?"："+wins.join("；"):"。")+"（票面已按此期高亮）";
+  return r;
+}
+function checkReal(){
+  renderBalls($("realBalls"),REAL_LATEST,false);
+  var r=settle(S.tickets,REAL_LATEST);
+  var wins=[];
+  r.tiers.forEach(function(t,i){if(t>=0)wins.push("第"+(i+1)+"组 "+PRIZE_NAMES[t]);});
+  $("realLog").textContent="用你当前 20 组核对第 "+REAL_LATEST.issue+" 期：共中 "+wins.length+
+    " 注，奖金合计 "+fmt(r.total)+(wins.length?"（"+wins.join("；")+"）":"")+"。";
+}
+var manualBox=$("manualInputs"),manualEls=[];
+for(var i=0;i<6;i++){
+  var inp=document.createElement("input");
+  inp.type="number";inp.min=1;inp.max=33;inp.placeholder="红"+(i+1);
+  inp.style.width="72px";inp.setAttribute("aria-label","红球"+(i+1));
+  manualBox.appendChild(inp);manualEls.push(inp);
+}
+var blueInp=document.createElement("input");
+blueInp.type="number";blueInp.min=1;blueInp.max=16;blueInp.placeholder="蓝球";
+blueInp.style.width="72px";blueInp.setAttribute("aria-label","蓝球");
+manualBox.appendChild(blueInp);
+$("btnManual").onclick=function(){
+  var reds=manualEls.map(function(e){return parseInt(e.value,10);});
+  var blue=parseInt(blueInp.value,10);
+  var valid=reds.every(function(n){return n>=1&&n<=33;})&&new Set(reds).size===6&&blue>=1&&blue<=16;
+  if(!valid){$("manualLog").textContent="号码不对：需要 6 个不重复的红球（01–33）和 1 个蓝球（01–16）。";return;}
+  reds.sort(function(a,b){return a-b;});
+  checkAgainst({reds:reds,blue:blue},"手动核对",$("manualLog"));
+};
+$("btnManualClear").onclick=function(){
+  manualEls.forEach(function(e){e.value="";});blueInp.value="";
+  $("manualLog").textContent="填入 6 个红球和 1 个蓝球后点核对。";
+};
+
+/* ---------- 初始化 ---------- */
+renderBalls($("drawBalls"),S.lastDraw||null,false);
+if(S.lastDraw){
+  highlightDraw=S.lastDraw;
+  highlightTiers=settle(S.tickets,S.lastDraw).tiers;
+  $("drawLog").textContent="上次开奖：红球 "+S.lastDraw.reds.map(pad).join(" ")+"，蓝球 "+pad(S.lastDraw.blue)+
+    "。已累计开 "+S.periods.toLocaleString("zh-CN")+" 期，当前本金 "+fmt(S.bank)+"。";
+}
+renderAll();
+renderFreq("red");
+checkReal();
+</script>
+</body>
+</html>
