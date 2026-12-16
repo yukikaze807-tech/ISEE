@@ -96,6 +96,58 @@ footer{color:var(--muted);font-size:13px;margin-top:22px;line-height:1.7}
 .hidden{display:none!important}
 .progress{height:8px;background:var(--chip);border-radius:99px;overflow:hidden;margin:8px 0}
 .progress>div{height:100%;background:var(--blue);width:0%}
+/* ---- 直播摇号机 ---- */
+.live-frame{background:#050d20;border:1px solid #1d335c;border-radius:14px;overflow:hidden;margin:10px 0}
+.live-frame:fullscreen{border-radius:0;display:flex;flex-direction:column}
+.live-frame:fullscreen .live-stage{flex:1;aspect-ratio:auto}
+.live-stage{position:relative;aspect-ratio:16/9;background:#07142e}
+.live-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.live-badge{position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:6px;
+  background:#c8102e;color:#fff;font-weight:700;font-size:13px;letter-spacing:.06em;
+  padding:4px 10px;border-radius:6px;pointer-events:none}
+.live-badge .dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1.2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.sim-badge{position:absolute;top:10px;right:10px;background:rgba(3,10,26,.62);color:#cfe0ff;
+  font-size:12px;padding:4px 9px;border-radius:6px;pointer-events:none;border:1px solid rgba(140,175,255,.35)}
+.live-clock{position:absolute;right:10px;bottom:10px;background:rgba(3,10,26,.62);color:#e8f0ff;
+  font-size:12.5px;padding:4px 9px;border-radius:6px;pointer-events:none;
+  font-variant-numeric:tabular-nums;border:1px solid rgba(140,175,255,.35)}
+.lower-third{display:flex;align-items:stretch;background:linear-gradient(90deg,#0a1e42,#0d2a5c 70%,#7a0d1e);
+  color:#fff;min-height:42px}
+.lower-third .who{flex:none;display:flex;align-items:center;background:#c8102e;font-weight:700;
+  font-size:13px;padding:6px 12px;letter-spacing:.08em}
+.lower-third .line{display:flex;align-items:center;padding:6px 12px;font-size:15px;line-height:1.35}
+.ticker{overflow:hidden;background:#8f0d20;color:#ffe9ec;height:26px;display:flex;align-items:center}
+.ticker-inner{white-space:nowrap;font-size:13px;animation:ticker 30s linear infinite;padding-left:8px}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.callout{position:absolute;right:5%;top:30%;width:clamp(70px,15vw,112px);aspect-ratio:1;border-radius:50%;
+  display:none;align-items:center;justify-content:center;color:#fff;font-weight:800;
+  font-size:clamp(30px,6.5vw,48px);font-variant-numeric:tabular-nums;pointer-events:none;
+  box-shadow:0 10px 30px rgba(0,0,0,.45),inset -8px -10px 18px rgba(0,0,0,.35),inset 8px 10px 16px rgba(255,255,255,.35)}
+.callout.show{display:flex;animation:callpop .45s cubic-bezier(.2,1.6,.4,1)}
+.callout.r{background:radial-gradient(circle at 32% 28%,#ff9a8a,#e62117 55%,#8f0f08)}
+.callout.b{background:radial-gradient(circle at 32% 28%,#8fc0ff,#1763d6 55%,#0a3576)}
+@keyframes callpop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+.countdown{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+  pointer-events:none;color:#fff;text-shadow:0 4px 24px rgba(0,0,0,.7)}
+.countdown.show{display:flex}
+.countdown .num{font-size:clamp(64px,16vw,120px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.countdown .cap{font-size:clamp(14px,3.4vw,20px);letter-spacing:.3em;margin-top:6px}
+.speed-group{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.speed-group button{border:none;border-radius:0;min-height:40px;padding:8px 14px;background:var(--card)}
+.speed-group button.on{background:var(--btn);color:var(--btn-ink);font-weight:700}
+@media (max-width:560px){
+  .live-clock{bottom:auto;top:44px;font-size:11.5px;padding:3px 7px}
+  .sim-badge{font-size:11px;padding:3px 7px}
+  .live-badge{font-size:12px;padding:3px 8px}
+  .lower-third .line{font-size:13.5px}
+  .lower-third .who{font-size:12px;padding:6px 9px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ticker-inner{animation:none}
+  .live-badge .dot{animation:none}
+  .callout.show{animation:none}
+}
 @media (max-width:560px){
   .stats{grid-template-columns:repeat(2,1fr)}
   .ball{width:40px;height:40px;font-size:16px}
@@ -108,7 +160,7 @@ footer{color:var(--muted);font-size:13px;margin-top:22px;line-height:1.7}
 <div class="wrap">
 
 <h1>真实双色球模拟器</h1>
-<p class="sub">真实规则、真实历史频率、虚拟本金。连开 1000 期看看长期到底亏多少——数字自己说话。</p>
+<p class="sub">真实摇号机直播模拟、真实历史频率、虚拟本金。看一期完整摇号，或连开 1000 期看看长期到底亏多少——数字自己说话。</p>
 <div class="warn"><strong>先说实话：</strong>这里没有预测，也没有必中。覆盖均衡只是让 20 组号码分布得更均匀（比如蓝球全覆盖、每期至少中一个六等奖），<strong>不提高一等奖概率</strong>。历史冷热是随机波动，下一期与过去无关。</div>
 
 <nav class="chips">
@@ -118,16 +170,42 @@ footer{color:var(--muted);font-size:13px;margin-top:22px;line-height:1.7}
 
 <!-- 摇奖 -->
 <section class="card" id="draw">
-  <h2>摇奖模拟</h2>
-  <p class="note">6 个红球（01–33）+ 1 个蓝球（01–16），每注 2 元，你的 20 组每期共 40 元。开奖后自动按真实奖级结算到虚拟本金。</p>
-  <div class="balls" id="drawBalls" aria-live="polite"></div>
+  <h2>摇奖模拟 · 直播现场</h2>
+  <p class="note">模拟开奖，非官方直播。左侧透明仓 33 个红球、右侧 16 个蓝球，气流搅拌、逐个吸入管道滚落展示槽，和电视开奖一个节奏，全程约 40 秒，可跳过、可加速。每注 2 元，你的 20 组每期共 40 元，开完自动按真实奖级结算到虚拟本金。</p>
+
+  <div class="live-frame" id="liveFrame">
+    <div class="live-stage" id="liveStage">
+      <canvas id="machineCanvas" role="img" aria-label="双色球摇号机器模拟画面：左侧红球搅拌仓、右侧蓝球仓、下方展示槽"></canvas>
+      <div class="live-badge"><span class="dot"></span>LIVE 模拟直播</div>
+      <div class="sim-badge">模拟开奖 · 非官方</div>
+      <div class="live-clock" id="liveClock">模拟第 1 期 · --:--:--</div>
+      <div class="callout" id="callout"></div>
+      <div class="countdown" id="countdown"><div class="num" id="countNum">3</div><div class="cap">模拟开奖即将开始</div></div>
+    </div>
+    <div class="lower-third">
+      <div class="who">解说</div>
+      <div class="line" id="subtitle" aria-live="polite">摇号机已就绪，33 个红球、16 个蓝球全部入仓。点下方「开始直播开奖」。</div>
+    </div>
+    <div class="ticker" aria-hidden="true"><div class="ticker-inner" id="tickerInner"></div></div>
+  </div>
+
   <div class="btnrow">
-    <button class="red-btn" id="btnOne">开 1 期</button>
+    <button class="red-btn" id="btnOne">▶ 开始直播开奖（1 期）</button>
+    <span class="speed-group" role="group" aria-label="直播速度">
+      <button data-speed="1" class="on">1x</button><button data-speed="2">2x</button><button data-speed="4">4x</button>
+    </span>
+    <button id="btnSkip" disabled>跳过动画</button>
+    <button id="btnSound">音效：关</button>
+    <button id="btnFull">全屏观看</button>
+  </div>
+  <div class="btnrow">
+    <span class="note" style="align-self:center">快速模式（不播动画）：</span>
     <button id="btn10">连开 10 期</button>
     <button id="btn100">连开 100 期</button>
     <button id="btn1000">连开 1000 期</button>
   </div>
-  <div class="log" id="drawLog">还没开奖。点「开 1 期」逐个出球，或连开多期直接看长期结果。</div>
+  <div class="balls" id="drawBalls" aria-live="polite"></div>
+  <div class="log" id="drawLog">还没开奖。点「开始直播开奖」看完整摇号过程，或用快速模式连开多期直接看长期结果。</div>
 </section>
 
 <!-- 票面 -->
@@ -438,7 +516,7 @@ function renderTickets(){
     row.appendChild(res);
     var edit=document.createElement("button");edit.className="small";edit.textContent="改";
     edit.setAttribute("aria-label","手动修改第"+(i+1)+"组");
-    edit.onclick=function(){openPicker(i);};
+    edit.onclick=function(){if(!drawing)openPicker(i);};
     row.appendChild(edit);
     box.appendChild(row);
   });
@@ -487,6 +565,727 @@ function renderCurve(){
 }
 function renderAll(){renderTickets();renderStats();}
 
+/* ---------- 直播摇号机（Canvas 物理模拟） ---------- */
+var VW=960,VH=540;
+var RED_CH={x:360,y:235,R:150},BLUE_CH={x:700,y:260,R:108};
+var BALL_R=18,RAIL_Y=448,TRAY_Y=482;
+var SLOT_X=[250,322,394,466,538,610,706];
+var perfT=0,currentSpeed=1,soundOn=false;
+var stirRed=0.42,stirBlue=0.42,stirRedT=0.42,stirBlueT=0.42;
+var cam={x:480,y:270,s:1},camT={x:480,y:270,s:1},camRate=2;
+var redBalls=[],blueBalls=[],particles=[],revealed=[];
+var live={active:false,speed:1,draw:null,order:[],idx:0,phase:"idle",t:0,dur:0,ball:null,from:null,to:null,lastCount:0};
+
+function setSubtitle(txt){$("subtitle").textContent=txt;}
+function setCam(x,y,s,rate){camT={x:x,y:y,s:s};camRate=rate||2;}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function lerp(a,b,k){return a+(b-a)*k;}
+function easeIn(k){return k*k;}
+function easeOut(k){return 1-(1-k)*(1-k);}
+function easeInOut(k){return k<0.5?2*k*k:1-Math.pow(-2*k+2,2)/2;}
+function smooth(k){k=clamp(k,0,1);return k*k*(3-2*k);}
+
+/* 管道路径 */
+function pushLine(pts,x,y,steps){
+  var s=pts[pts.length-1];
+  for(var i=1;i<=steps;i++)pts.push({x:lerp(s.x,x,i/steps),y:lerp(s.y,y,i/steps)});
+}
+function pushQuad(pts,cx,cy,x,y,steps){
+  var s=pts[pts.length-1];
+  for(var i=1;i<=steps;i++){var k=i/steps,u=1-k;
+    pts.push({x:u*u*s.x+2*u*k*cx+k*k*x,y:u*u*s.y+2*u*k*cy+k*k*y});}
+}
+function finishRoute(pts){
+  var lens=[0],total=0;
+  for(var i=1;i<pts.length;i++){
+    total+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);lens.push(total);
+  }
+  return {pts:pts,lens:lens,len:total};
+}
+function makeRedRoute(){
+  var p=[{x:360,y:122}];
+  pushLine(p,360,84,8);pushQuad(p,360,54,392,54,10);
+  pushLine(p,520,54,14);pushQuad(p,552,54,552,86,10);
+  pushLine(p,552,RAIL_Y,40);
+  return finishRoute(p);
+}
+function makeBlueRoute(full){
+  var p=[{x:700,y:184}];
+  pushLine(p,700,84,12);pushQuad(p,700,54,668,54,10);
+  pushLine(p,584,54,10);pushQuad(p,552,54,552,86,10);
+  if(full)pushLine(p,552,RAIL_Y,40);
+  return finishRoute(p);
+}
+var redRoute=makeRedRoute(),blueRoute=makeBlueRoute(true),bluePipe=makeBlueRoute(false);
+function routePoint(route,d){
+  d=clamp(d,0,route.len);
+  var i=1;while(i<route.lens.length-1&&route.lens[i]<d)i++;
+  var seg=route.lens[i]-route.lens[i-1]||1,k=(d-route.lens[i-1])/seg;
+  return {x:lerp(route.pts[i-1].x,route.pts[i].x,k),y:lerp(route.pts[i-1].y,route.pts[i].y,k)};
+}
+
+/* 音效（默认关，手动开启） */
+var AC=null,noiseBuf=null,lastClickAt=0;
+function ensureAudio(){
+  if(AC){if(AC.resume)AC.resume();return;}
+  var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  AC=new C();
+  noiseBuf=AC.createBuffer(1,AC.sampleRate*1,AC.sampleRate);
+  var d=noiseBuf.getChannelData(0);
+  for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+}
+function tone(freq,dur,type,vol,slideTo,delay){
+  if(!soundOn||!AC)return;
+  var t0=AC.currentTime+(delay||0);
+  var o=AC.createOscillator(),g=AC.createGain();
+  o.type=type||"sine";o.frequency.setValueAtTime(freq,t0);
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t0+dur);
+  g.gain.setValueAtTime(vol||0.12,t0);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.connect(g);g.connect(AC.destination);o.start(t0);o.stop(t0+dur+0.02);
+}
+function noiseHit(dur,vol,freq,type,slideTo){
+  if(!soundOn||!AC||!noiseBuf)return;
+  var t0=AC.currentTime;
+  var src=AC.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+  var f=AC.createBiquadFilter();f.type=type||"bandpass";f.frequency.setValueAtTime(freq,t0);
+  if(slideTo)f.frequency.exponentialRampToValueAtTime(slideTo,t0+dur);
+  var g=AC.createGain();g.gain.setValueAtTime(vol,t0);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  src.connect(f);f.connect(g);g.connect(AC.destination);src.start(t0);src.stop(t0+dur+0.02);
+}
+function sndClick(v){
+  var now=performance.now();if(now-lastClickAt<70)return;lastClickAt=now;
+  noiseHit(0.05,clamp(v,0.01,0.09),2200+Math.random()*1200,"bandpass");
+}
+function sndDing(blue){
+  tone(blue?880:1046,0.5,"sine",0.14);tone(blue?1318:1568,0.4,"sine",0.07,null,0.02);
+}
+function sndWhoosh(){noiseHit(0.8,0.10,500,"bandpass",2400);}
+function sndRoll(){noiseHit(1.1,0.05,300,"lowpass",180);}
+function sndBeep(last){tone(last?1320:880,last?0.45:0.18,"sine",0.12);}
+
+/* 球与复位 */
+function makeBalls(count,color){
+  var arr=[];
+  for(var i=1;i<=count;i++)arr.push({n:i,color:color,x:0,y:0,vx:0,vy:0,ang:Math.random()*6.28,av:0,scale:1,state:"chamber"});
+  return arr;
+}
+function placeInChamber(balls,ch){
+  balls.forEach(function(b){
+    if(b.state!=="chamber")return;
+    for(var tries=0;tries<200;tries++){
+      var a=Math.random()*6.283,r=Math.sqrt(Math.random())*(ch.R-BALL_R-6);
+      var x=ch.x+Math.cos(a)*r,y=ch.y+Math.sin(a)*r,ok=true;
+      for(var j=0;j<balls.length;j++){
+        var o=balls[j];
+        if(o!==b&&o.state==="chamber"&&o.x!==0&&Math.hypot(o.x-x,o.y-y)<BALL_R*1.85){ok=false;break;}
+      }
+      if(ok||tries===199){b.x=x;b.y=y;break;}
+    }
+    b.vx=(Math.random()-0.5)*60;b.vy=(Math.random()-0.5)*60;b.scale=1;
+  });
+}
+function resetMachine(draw){
+  if(!redBalls.length){redBalls=makeBalls(33,"r");blueBalls=makeBalls(16,"b");}
+  redBalls.concat(blueBalls).forEach(function(b){b.state="chamber";b.x=0;b.y=0;b.scale=1;});
+  particles=[];revealed=[];
+  if(draw){
+    draw.reds.forEach(function(n,i){
+      var b=redBalls[n-1];b.state="tray";b.x=SLOT_X[i];b.y=TRAY_Y;b.scale=1.4;b.ang=0;b.vx=b.vy=0;
+      revealed.push({n:n,color:"r"});
+    });
+    var bb=blueBalls[draw.blue-1];
+    bb.state="tray";bb.x=SLOT_X[6];bb.y=TRAY_Y;bb.scale=1.4;bb.ang=0;bb.vx=bb.vy=0;
+    revealed.push({n:draw.blue,color:"b"});
+  }
+  placeInChamber(redBalls,RED_CH);
+  placeInChamber(blueBalls,BLUE_CH);
+  stirRedT=0.42;stirBlueT=0.42;
+  $("callout").className="callout";
+  $("countdown").className="countdown";
+  setCam(480,270,1,2);
+}
+
+/* 物理 */
+function stepChamber(balls,ch,stir,h){
+  var act=[],i,j,b;
+  for(i=0;i<balls.length;i++)if(balls[i].state==="chamber")act.push(balls[i]);
+  for(i=0;i<act.length;i++){
+    b=act[i];
+    var dx=b.x-ch.x,dy=b.y-ch.y,d=Math.hypot(dx,dy)||1;
+    b.vy+=850*h;
+    if(stir>0.03){
+      var jet=Math.max(0,1-Math.abs(dx)/(ch.R*0.78));
+      if(dy>-ch.R*0.25)
+        b.vy-=stir*2550*jet*(0.65+0.35*Math.sin(perfT*11+b.n*1.7))*h;
+      b.vx+=(-dy/d)*stir*640*h*(dy>0?1:0.35);
+      b.vy+=(dx/d)*stir*240*h;
+      b.vx+=(Math.random()-0.5)*stir*950*h;
+      b.vy+=(Math.random()-0.5)*stir*520*h;
+    }
+    var drag=Math.exp(-0.14*h);b.vx*=drag;b.vy*=drag;
+    var sp=Math.hypot(b.vx,b.vy);
+    if(sp>840){b.vx*=840/sp;b.vy*=840/sp;}
+    b.x+=b.vx*h;b.y+=b.vy*h;
+    b.av+=((b.vx/BALL_R)-b.av)*Math.min(1,h*3);
+    b.ang+=b.av*h;
+  }
+  for(i=0;i<act.length;i++)for(j=i+1;j<act.length;j++){
+    var a=act[i],c=act[j];
+    var ddx=c.x-a.x,ddy=c.y-a.y,dist=Math.hypot(ddx,ddy),min=BALL_R*2;
+    if(dist>0.01&&dist<min){
+      var nx=ddx/dist,ny=ddy/dist,push=(min-dist)/2;
+      a.x-=nx*push;a.y-=ny*push;c.x+=nx*push;c.y+=ny*push;
+      var rvx=c.vx-a.vx,rvy=c.vy-a.vy,rel=rvx*nx+rvy*ny;
+      if(rel<0){
+        var imp=-(1+0.45)*rel/2;
+        a.vx-=imp*nx;a.vy-=imp*ny;c.vx+=imp*nx;c.vy+=imp*ny;
+        a.av+=(rvx*ny-rvy*nx)*0.004;c.av-=(rvx*ny-rvy*nx)*0.004;
+        if(rel<-320)sndClick(-rel/6000);
+      }
+    }
+  }
+  for(i=0;i<act.length;i++){
+    b=act[i];
+    var wx=b.x-ch.x,wy=b.y-ch.y,wd=Math.hypot(wx,wy),max=ch.R-BALL_R;
+    if(wd>max){
+      var ux=wx/wd,uy=wy/wd;
+      b.x=ch.x+ux*max;b.y=ch.y+uy*max;
+      var vn=b.vx*ux+b.vy*uy;
+      if(vn>0){
+        b.vx-=(1+0.55)*vn*ux;b.vy-=(1+0.55)*vn*uy;
+        b.av=(b.vx*uy-b.vy*ux)/BALL_R*0.7;
+        if(vn>340)sndClick(vn/7000);
+      }
+    }
+  }
+}
+function spawnBubbles(ch,stir,dt){
+  if(stir<0.3||particles.length>140)return;
+  var count=stir*dt*46;
+  while(count>0){
+    if(Math.random()<count)
+      particles.push({x:ch.x+(Math.random()-0.5)*ch.R*0.55,y:ch.y+ch.R-26,
+        vy:-(130+Math.random()*240*stir),r:2+Math.random()*3.5,life:1,ch:ch,ph:Math.random()*6.28});
+    count-=1;
+  }
+}
+function stepPhysics(dt){
+  stirRed+=(stirRedT-stirRed)*Math.min(1,dt*1.7);
+  stirBlue+=(stirBlueT-stirBlue)*Math.min(1,dt*1.7);
+  var steps=clamp(Math.ceil(dt/0.016),1,8),h=dt/steps;
+  for(var s=0;s<steps;s++){
+    stepChamber(redBalls,RED_CH,stirRed,h);
+    stepChamber(blueBalls,BLUE_CH,stirBlue,h);
+  }
+  spawnBubbles(RED_CH,stirRed,dt);
+  spawnBubbles(BLUE_CH,stirBlue,dt);
+  particles=particles.filter(function(p){
+    p.y+=p.vy*dt;p.x+=Math.sin(perfT*7+p.ph)*22*dt;p.life-=dt*0.55;
+    return p.life>0&&p.y>p.ch.y-p.ch.R+34;
+  });
+}
+
+/* 绘制 */
+var mctx=null,view={scale:1,ox:0,oy:0,w:0,h:0};
+function rr(x,y,w,h,r){
+  mctx.beginPath();
+  mctx.moveTo(x+r,y);mctx.arcTo(x+w,y,x+w,y+h,r);mctx.arcTo(x+w,y+h,x,y+h,r);
+  mctx.arcTo(x,y+h,x,y,r);mctx.arcTo(x,y,x+w,y,r);mctx.closePath();
+}
+function drawBallShape(b,x,y,r,ang){
+  var g=mctx.createRadialGradient(x-r*0.38,y-r*0.42,r*0.12,x,y,r*1.05);
+  if(b.color==="r"){g.addColorStop(0,"#ffa08f");g.addColorStop(0.45,"#e62117");g.addColorStop(1,"#8f0f08");}
+  else{g.addColorStop(0,"#93c2ff");g.addColorStop(0.45,"#1763d6");g.addColorStop(1,"#0a3576");}
+  mctx.beginPath();mctx.arc(x,y,r,0,6.284);mctx.fillStyle=g;mctx.fill();
+  mctx.save();mctx.translate(x,y);mctx.rotate(ang);
+  mctx.beginPath();mctx.ellipse(0,0,r*0.60,r*0.60,0,0,6.284);
+  mctx.fillStyle="#f7f9fc";mctx.fill();
+  mctx.fillStyle=b.color==="r"?"#b3120a":"#0d4390";
+  mctx.font="800 "+Math.round(r*0.78)+"px -apple-system,'PingFang SC',sans-serif";
+  mctx.textAlign="center";mctx.textBaseline="middle";
+  mctx.fillText(pad(b.n),0,r*0.04);
+  mctx.restore();
+  mctx.beginPath();mctx.arc(x-r*0.40,y-r*0.46,r*0.17,0,6.284);
+  mctx.fillStyle="rgba(255,255,255,0.75)";mctx.fill();
+  mctx.beginPath();mctx.arc(x,y,r-0.7,0,6.284);
+  mctx.strokeStyle="rgba(0,0,0,0.28)";mctx.lineWidth=1.4;mctx.stroke();
+}
+function strokeRoute(route,width,style,offset){
+  var pts=route.pts;
+  mctx.beginPath();
+  for(var i=0;i<pts.length;i++){
+    var p=pts[i],q=pts[Math.min(i+1,pts.length-1)],o=pts[Math.max(i-1,0)];
+    var dx=q.x-o.x,dy=q.y-o.y,d=Math.hypot(dx,dy)||1;
+    var x=p.x+(-dy/d)*(offset||0),y=p.y+(dx/d)*(offset||0);
+    if(i===0)mctx.moveTo(x,y);else mctx.lineTo(x,y);
+  }
+  mctx.strokeStyle=style;mctx.lineWidth=width;mctx.lineJoin="round";mctx.lineCap="round";mctx.stroke();
+}
+function drawBackdrop(){
+  var g=mctx.createLinearGradient(0,-160,0,700);
+  g.addColorStop(0,"#0b2350");g.addColorStop(0.55,"#0d2f66");g.addColorStop(1,"#050d20");
+  mctx.fillStyle=g;mctx.fillRect(-420,-220,1800,980);
+  var glow=mctx.createRadialGradient(480,250,60,480,250,560);
+  glow.addColorStop(0,"rgba(90,150,255,0.30)");glow.addColorStop(1,"rgba(90,150,255,0)");
+  mctx.fillStyle=glow;mctx.fillRect(-420,-220,1800,980);
+  /* 灯光条 */
+  [58,896].forEach(function(x){
+    mctx.fillStyle="rgba(200,16,46,0.20)";mctx.fillRect(x-9,44,24,404);
+    mctx.fillStyle="rgba(230,30,60,0.85)";mctx.fillRect(x,44,6,404);
+  });
+  mctx.fillStyle="rgba(80,200,255,0.55)";mctx.fillRect(-100,30,1160,3);
+  mctx.fillStyle="rgba(200,16,46,0.75)";mctx.fillRect(-100,38,1160,2);
+  /* 侧屏 */
+  [[26,"模拟","LIVE"],[842,"33+16","SIM"]].forEach(function(s){
+    rr(s[0],96,92,196,10);
+    mctx.fillStyle="rgba(8,26,58,0.72)";mctx.fill();
+    mctx.strokeStyle="rgba(110,170,255,0.45)";mctx.lineWidth=1.5;mctx.stroke();
+    mctx.fillStyle="#dbe9ff";mctx.textAlign="center";
+    mctx.font="800 30px -apple-system,'PingFang SC',sans-serif";
+    mctx.fillText(s[1],s[0]+46,178);
+    mctx.fillStyle="#ff5b74";mctx.font="700 17px -apple-system,sans-serif";
+    mctx.fillText(s[2],s[0]+46,212);
+    mctx.fillStyle="rgba(160,195,255,0.8)";mctx.font="13px -apple-system,'PingFang SC',sans-serif";
+    mctx.fillText("双色球模拟",s[0]+46,248);
+  });
+  /* 地面/桌面 */
+  var fg=mctx.createLinearGradient(0,445,0,560);
+  fg.addColorStop(0,"#16305c");fg.addColorStop(0.12,"#0b1d3d");fg.addColorStop(1,"#040a18");
+  mctx.fillStyle=fg;mctx.fillRect(-420,445,1800,320);
+  mctx.fillStyle="rgba(140,190,255,0.35)";mctx.fillRect(-420,445,1800,2);
+  [360,700].forEach(function(x){
+    mctx.beginPath();mctx.ellipse(x,452,150,13,0,0,6.284);
+    mctx.fillStyle="rgba(0,0,0,0.38)";mctx.fill();
+  });
+}
+function drawBase(ch,label,topW,botW){
+  var topY=ch.y+ch.R-20,botY=448;
+  var g=mctx.createLinearGradient(ch.x-topW/2,0,ch.x+topW/2,0);
+  g.addColorStop(0,"#2b3648");g.addColorStop(0.28,"#7d8ea6");g.addColorStop(0.5,"#aebdd2");
+  g.addColorStop(0.75,"#5c6d84");g.addColorStop(1,"#232d3e");
+  mctx.beginPath();
+  mctx.moveTo(ch.x-topW/2,topY);mctx.lineTo(ch.x+topW/2,topY);
+  mctx.lineTo(ch.x+botW/2,botY);mctx.lineTo(ch.x-botW/2,botY);mctx.closePath();
+  mctx.fillStyle=g;mctx.fill();
+  mctx.strokeStyle="rgba(10,18,32,0.6)";mctx.lineWidth=1.5;mctx.stroke();
+  /* 控制面板 */
+  rr(ch.x-58,topY+16,116,34,7);
+  mctx.fillStyle="rgba(10,20,38,0.85)";mctx.fill();
+  mctx.strokeStyle="rgba(160,190,230,0.5)";mctx.lineWidth=1;mctx.stroke();
+  ["#ff4055","#ffb02e","#2ee08a"].forEach(function(c,i){
+    var on=0.45+0.55*Math.abs(Math.sin(perfT*2.4+i*2.1));
+    mctx.beginPath();mctx.arc(ch.x-34+i*34,topY+33,6,0,6.284);
+    mctx.globalAlpha=on;mctx.fillStyle=c;mctx.fill();mctx.globalAlpha=1;
+  });
+  mctx.fillStyle="rgba(232,240,255,0.85)";mctx.textAlign="center";
+  mctx.font="700 13px -apple-system,'PingFang SC',sans-serif";
+  mctx.fillText(label,ch.x,topY+64);
+}
+function drawChamber(ch,balls,stir){
+  /* 仓内背景 */
+  var g=mctx.createRadialGradient(ch.x-ch.R*0.3,ch.y-ch.R*0.35,ch.R*0.15,ch.x,ch.y,ch.R);
+  g.addColorStop(0,"#2a4062");g.addColorStop(0.7,"#16263f");g.addColorStop(1,"#0b1728");
+  mctx.beginPath();mctx.arc(ch.x,ch.y,ch.R,0,6.284);mctx.fillStyle=g;mctx.fill();
+  mctx.save();
+  mctx.beginPath();mctx.arc(ch.x,ch.y,ch.R-2,0,6.284);mctx.clip();
+  /* 底部气流喷口 */
+  mctx.beginPath();mctx.ellipse(ch.x,ch.y+ch.R-16,ch.R*0.42,15,0,0,6.284);
+  mctx.fillStyle="rgba(90,200,255,"+(0.10+stir*0.30)+")";mctx.fill();
+  mctx.strokeStyle="rgba(190,225,255,0.55)";mctx.lineWidth=2;
+  for(var v=-3;v<=3;v++){
+    mctx.beginPath();
+    mctx.moveTo(ch.x+v*ch.R*0.11,ch.y+ch.R-24);
+    mctx.lineTo(ch.x+v*ch.R*0.11,ch.y+ch.R-9);mctx.stroke();
+  }
+  /* 气流束 */
+  if(stir>0.25){
+    mctx.strokeStyle="rgba(190,230,255,"+(stir*0.20)+")";mctx.lineWidth=5;mctx.lineCap="round";
+    for(var s2=-2;s2<=2;s2++){
+      mctx.beginPath();
+      var bx=ch.x+s2*ch.R*0.16;
+      mctx.moveTo(bx,ch.y+ch.R-26);
+      mctx.bezierCurveTo(bx+Math.sin(perfT*6+s2)*16,ch.y+ch.R*0.35,
+        bx-Math.sin(perfT*5+s2*2)*20,ch.y-ch.R*0.25,bx+Math.sin(perfT*4+s2)*12,ch.y-ch.R*0.62);
+      mctx.stroke();
+    }
+  }
+  /* 气泡 */
+  particles.forEach(function(p){
+    if(p.ch!==ch)return;
+    mctx.beginPath();mctx.arc(p.x,p.y,p.r,0,6.284);
+    mctx.fillStyle="rgba(210,238,255,"+(0.35*p.life)+")";mctx.fill();
+  });
+  /* 仓内球 */
+  balls.forEach(function(b){
+    if(b.state==="chamber")drawBallShape(b,b.x,b.y,BALL_R*b.scale,b.ang);
+  });
+  /* 玻璃反光 */
+  mctx.beginPath();mctx.arc(ch.x,ch.y,ch.R-13,Math.PI*1.02,Math.PI*1.52);
+  mctx.strokeStyle="rgba(255,255,255,0.30)";mctx.lineWidth=13;mctx.lineCap="round";mctx.stroke();
+  mctx.beginPath();mctx.arc(ch.x,ch.y,ch.R-16,Math.PI*0.08,Math.PI*0.34);
+  mctx.strokeStyle="rgba(255,255,255,0.10)";mctx.lineWidth=9;mctx.stroke();
+  mctx.beginPath();
+  mctx.moveTo(ch.x-ch.R*0.72,ch.y-ch.R*0.62);
+  mctx.lineTo(ch.x-ch.R*0.18,ch.y-ch.R*0.95);
+  mctx.lineTo(ch.x+ch.R*0.28,ch.y-ch.R*0.30);
+  mctx.lineTo(ch.x-ch.R*0.30,ch.y+ch.R*0.05);
+  mctx.closePath();mctx.fillStyle="rgba(255,255,255,0.055)";mctx.fill();
+  mctx.restore();
+  /* 金属仓圈 + 螺栓 */
+  mctx.beginPath();mctx.arc(ch.x,ch.y,ch.R+3,0,6.284);
+  mctx.strokeStyle="#54677f";mctx.lineWidth=7;mctx.stroke();
+  mctx.beginPath();mctx.arc(ch.x,ch.y,ch.R+7,0,6.284);
+  mctx.strokeStyle="rgba(190,210,235,0.55)";mctx.lineWidth=2;mctx.stroke();
+  for(var i=0;i<12;i++){
+    var a=i/12*6.283;
+    mctx.beginPath();mctx.arc(ch.x+Math.cos(a)*(ch.R+3),ch.y+Math.sin(a)*(ch.R+3),3,0,6.284);
+    mctx.fillStyle="#c7d5e8";mctx.fill();
+  }
+  /* 顶部吸球口 */
+  var py=ch.y-ch.R;
+  var pg=mctx.createLinearGradient(ch.x-26,0,ch.x+26,0);
+  pg.addColorStop(0,"#334155");pg.addColorStop(0.5,"#aebdd2");pg.addColorStop(1,"#2b3648");
+  rr(ch.x-26,py-24,52,34,6);mctx.fillStyle=pg;mctx.fill();
+  mctx.strokeStyle="rgba(10,18,32,0.6)";mctx.lineWidth=1.5;mctx.stroke();
+  mctx.beginPath();mctx.ellipse(ch.x,py-24,26,7,0,0,6.284);
+  mctx.fillStyle="#1b2940";mctx.fill();
+  mctx.strokeStyle="rgba(190,210,235,0.8)";mctx.lineWidth=2;mctx.stroke();
+}
+function drawTray(){
+  /* 展示槽台面 */
+  var g=mctx.createLinearGradient(0,448,0,520);
+  g.addColorStop(0,"#1d335c");g.addColorStop(1,"#0a1830");
+  rr(196,448,564,70,14);mctx.fillStyle=g;mctx.fill();
+  mctx.strokeStyle="rgba(140,180,240,0.55)";mctx.lineWidth=2;mctx.stroke();
+  mctx.fillStyle="rgba(200,16,46,0.9)";mctx.fillRect(196,448,564,4);
+  SLOT_X.forEach(function(x,i){
+    mctx.beginPath();mctx.arc(x,TRAY_Y,29,0,6.284);
+    mctx.fillStyle="rgba(4,10,24,0.72)";mctx.fill();
+    mctx.strokeStyle=i<6?"rgba(255,120,105,0.65)":"rgba(110,170,255,0.7)";
+    mctx.lineWidth=2;mctx.stroke();
+  });
+  mctx.strokeStyle="rgba(200,220,255,0.4)";mctx.lineWidth=2;
+  mctx.beginPath();mctx.moveTo(658,458);mctx.lineTo(658,510);mctx.stroke();
+  /* 滚动轨道（透明管） */
+  rr(218,RAIL_Y-23,524,46,23);
+  mctx.fillStyle="rgba(170,205,255,0.13)";mctx.fill();
+  mctx.strokeStyle="rgba(190,215,255,0.5)";mctx.lineWidth=2;mctx.stroke();
+  mctx.beginPath();mctx.moveTo(240,RAIL_Y-14);mctx.lineTo(720,RAIL_Y-14);
+  mctx.strokeStyle="rgba(255,255,255,0.20)";mctx.lineWidth=6;mctx.lineCap="round";mctx.stroke();
+}
+function drawScene(){
+  var canvas=$("machineCanvas");
+  var dpr=view.dpr||1;
+  mctx.setTransform(dpr,0,0,dpr,0,0);
+  mctx.fillStyle="#050d20";mctx.fillRect(0,0,view.w,view.h);
+  mctx.save();
+  mctx.translate(view.ox,view.oy);mctx.scale(view.scale,view.scale);
+  mctx.beginPath();mctx.rect(0,0,VW,VH);mctx.clip();
+  mctx.translate(VW/2,VH/2);mctx.scale(cam.s,cam.s);mctx.translate(-cam.x,-cam.y);
+  drawBackdrop();
+  /* 管道（后层） */
+  strokeRoute(bluePipe,46,"rgba(150,180,225,0.20)");
+  strokeRoute(redRoute,46,"rgba(150,180,225,0.20)");
+  drawBase(RED_CH,"红球仓 · 33 球",196,238);
+  drawBase(BLUE_CH,"蓝球仓 · 16 球",152,196);
+  drawChamber(RED_CH,redBalls,stirRed);
+  drawChamber(BLUE_CH,blueBalls,stirBlue);
+  drawTray();
+  /* 展示槽里的球 */
+  redBalls.concat(blueBalls).forEach(function(b){
+    if(b.state==="tray"){
+      mctx.beginPath();mctx.ellipse(b.x,b.y+BALL_R*b.scale*0.92,BALL_R*b.scale*0.85,6,0,0,6.284);
+      mctx.fillStyle="rgba(0,0,0,0.4)";mctx.fill();
+      drawBallShape(b,b.x,b.y,BALL_R*b.scale,b.ang);
+    }
+  });
+  /* 正在吸入/管道/滚动的球 */
+  if(live.ball&&["suck","pipe","roll"].indexOf(live.ball.state)>=0){
+    var b=live.ball;
+    mctx.beginPath();mctx.ellipse(b.x,b.y+BALL_R+8,BALL_R*0.8,6,0,0,6.284);
+    mctx.fillStyle="rgba(0,0,0,0.3)";mctx.fill();
+    drawBallShape(b,b.x,b.y,BALL_R*b.scale,b.ang);
+  }
+  /* 管道（前层高光与管壁） */
+  [bluePipe,redRoute].forEach(function(route){
+    strokeRoute(route,2.5,"rgba(200,225,255,0.55)",23);
+    strokeRoute(route,2.5,"rgba(200,225,255,0.55)",-23);
+    strokeRoute(route,7,"rgba(255,255,255,0.16)",-12);
+  });
+  /* 结尾灯光扫过 */
+  if(live.active&&live.phase==="outro"){
+    var sx=-200+live.t/2.6*1400;
+    var sg=mctx.createLinearGradient(sx-160,0,sx+160,0);
+    sg.addColorStop(0,"rgba(255,255,255,0)");
+    sg.addColorStop(0.5,"rgba(255,240,200,0.20)");
+    sg.addColorStop(1,"rgba(255,255,255,0)");
+    mctx.save();mctx.translate(480,270);mctx.rotate(0.35);mctx.translate(-480,-270);
+    mctx.fillStyle=sg;mctx.fillRect(sx-160,-200,320,940);mctx.restore();
+  }
+  mctx.restore();
+  /* 暗角 */
+  var vg=mctx.createRadialGradient(view.w/2,view.h/2,view.h*0.55,view.w/2,view.h/2,view.w*0.72);
+  vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,"rgba(0,0,0,0.32)");
+  mctx.fillStyle=vg;mctx.fillRect(0,0,view.w,view.h);
+}
+
+/* 直播时间线 */
+function setPhase(phase,dur){live.phase=phase;live.t=0;live.dur=dur;}
+function renderProgressive(){
+  var el=$("drawBalls");el.innerHTML="";
+  var reds=revealed.filter(function(x){return x.color==="r";});
+  var blue=revealed.filter(function(x){return x.color==="b";})[0];
+  for(var i=0;i<6;i++){
+    var s=document.createElement("span");
+    s.className="ball "+(reds[i]?"r pop":"empty");
+    s.textContent=reds[i]?pad(reds[i].n):"?";
+    el.appendChild(s);
+  }
+  var bs=document.createElement("span");
+  bs.className="ball "+(blue?"b pop":"empty");
+  bs.textContent=blue?pad(blue.n):"?";
+  el.appendChild(bs);
+}
+function showCallout(n,color){
+  var c=$("callout");
+  c.className="callout show "+color;
+  c.textContent=pad(n);
+}
+function beginStir(){
+  var isBlue=live.idx>=6;
+  live.ball=isBlue?blueBalls[live.draw.blue-1]:redBalls[live.order[live.idx]-1];
+  if(isBlue){
+    stirBlueT=1;stirRedT=0.18;setCam(700,252,1.62,2);
+    setSubtitle("蓝球气流搅拌中，准备开出蓝球…");
+    setPhase("stir",1.7);
+  }else{
+    stirRedT=1;stirBlueT=0.25;setCam(360,228,1.5,2);
+    setSubtitle(live.idx===0?"红球气流搅拌中，33 个红球翻滚起来了…":
+      "继续搅拌，准备开出第 "+(live.idx+1)+" 个红球…");
+    setPhase("stir",live.idx===0?1.7:1.35);
+  }
+}
+function beginSuck(){
+  var isBlue=live.idx>=6,b=live.ball;
+  b.state="suck";
+  live.from={x:b.x,y:b.y};
+  live.to=isBlue?{x:700,y:184}:{x:360,y:122};
+  setSubtitle("一个"+(isBlue?"蓝":"红")+"球被吸入顶部管道！");
+  sndWhoosh();
+  setCam(isBlue?700:360,isBlue?215:195,isBlue?1.55:1.45,2.4);
+  setPhase("suck",0.85);
+}
+function updateLive(dt){
+  live.t+=dt;
+  var k=live.dur>0?clamp(live.t/live.dur,0,1):1;
+  var b=live.ball,isBlue=live.idx>=6;
+  if(live.phase==="countdown"){
+    var num=clamp(Math.ceil(3-live.t),1,3);
+    if(num!==live.lastCount){live.lastCount=num;$("countNum").textContent=num;sndBeep(false);}
+    stirRedT=0.45+k*0.4;stirBlueT=0.45+k*0.4;
+    if(k>=1){
+      $("countdown").className="countdown";
+      sndBeep(true);
+      setSubtitle("模拟开奖开始！先摇出 6 个红球。");
+      stirRedT=1;stirBlueT=0.25;setCam(360,228,1.5,1.8);
+      setPhase("intro",1.8);
+    }
+  }else if(live.phase==="intro"){
+    if(k>=1)beginStir();
+  }else if(live.phase==="stir"){
+    if(k>=1)beginSuck();
+  }else if(live.phase==="suck"&&b){
+    var e=easeIn(k);
+    b.x=lerp(live.from.x,live.to.x,e)+Math.sin(k*Math.PI)*14*(live.from.x<live.to.x?1:-1);
+    b.y=lerp(live.from.y,live.to.y,e);
+    b.ang+=dt*10;
+    if(k>=1){b.state="pipe";sndRoll();setSubtitle("球沿透明管道滚向展示槽…");setPhase("pipe",1.25);}
+  }else if(live.phase==="pipe"&&b){
+    var route=isBlue?blueRoute:redRoute;
+    var p=routePoint(route,easeInOut(k)*route.len);
+    b.x=p.x;b.y=p.y;b.ang+=dt*7;
+    setCam(clamp(p.x,300,720),clamp(p.y,130,430),1.35,4.5);
+    if(k>=1){
+      b.state="roll";live.from={x:552,y:RAIL_Y};
+      setCam(480,448,1.42,2.6);
+      setPhase("roll",0.8);
+    }
+  }else if(live.phase==="roll"&&b){
+    var slotX=SLOT_X[live.idx];
+    b.x=lerp(live.from.x,slotX,easeOut(k));
+    var drop=smooth((k-0.45)/0.55);
+    b.y=RAIL_Y+(TRAY_Y-RAIL_Y)*drop-Math.sin(drop*Math.PI)*4;
+    b.scale=1+0.4*k;
+    var upright=Math.round(b.ang/6.283)*6.283;
+    b.ang=lerp(b.ang,upright,Math.min(1,dt*7));
+    if(k>=1){
+      b.state="tray";b.x=slotX;b.y=TRAY_Y;b.scale=1.4;b.ang=0;b.vx=b.vy=0;
+      revealed.push({n:b.n,color:b.color});
+      renderProgressive();
+      showCallout(b.n,b.color);
+      sndDing(isBlue);
+      setSubtitle(isBlue?("蓝球开出："+pad(b.n)+"！"):
+        ("第 "+(live.idx+1)+" 个红球开出："+pad(b.n)));
+      setCam(480,448,1.42,2.2);
+      setPhase("announce",0.7);
+    }
+  }else if(live.phase==="announce"){
+    if(k>=1){
+      $("callout").className="callout";
+      live.idx++;
+      if(live.idx===6){
+        setSubtitle("6 个红球全部开完，接下来摇蓝球！");
+        stirRedT=0.18;stirBlueT=1;setCam(700,252,1.62,2);
+        setPhase("blueIntro",1.7);
+      }else if(live.idx>=7){
+        setSubtitle("本期模拟开奖号码：红球 "+live.draw.reds.map(pad).join(" ")+
+          "，蓝球 "+pad(live.draw.blue)+"。");
+        stirRedT=0.42;stirBlueT=0.42;setCam(480,448,1.42,2);
+        tone(784,0.5,"sine",0.10);tone(988,0.5,"sine",0.10,null,0.12);tone(1175,0.7,"sine",0.10,null,0.24);
+        setPhase("outro",2.6);
+      }else beginStir();
+    }
+  }else if(live.phase==="blueIntro"){
+    if(k>=1)beginStir();
+  }else if(live.phase==="outro"){
+    if(live.t>1.35&&camT.s!==1)setCam(480,270,1,1.8);
+    if(k>=1)finishLive(false);
+  }
+}
+function startLiveDraw(){
+  if(drawing)return;
+  if(soundOn)ensureAudio();
+  drawing=true;
+  setDrawBtns(true);
+  $("btnSkip").disabled=false;
+  $("btnBalanced").disabled=true;$("btnRandom").disabled=true;
+  resetMachine(null);
+  renderProgressive();
+  var d=randDraw();
+  live={active:true,speed:currentSpeed,draw:d,order:shuffle(d.reds.slice()),
+    idx:0,phase:"countdown",t:0,dur:3,ball:null,from:null,to:null,lastCount:0};
+  $("countNum").textContent="3";
+  $("countdown").className="countdown show";
+  setSubtitle("模拟开奖即将开始，请锁定直播画面…");
+  setCam(480,270,1,2);
+  updateClock();
+}
+function finishLive(skipped){
+  if(!live.active)return;
+  var d=live.draw,order=live.order;
+  /* 把全部开奖球放进展槽（跳过时也一致） */
+  order.forEach(function(n,i){
+    var b=redBalls[n-1];b.state="tray";b.x=SLOT_X[i];b.y=TRAY_Y;b.scale=1.4;b.ang=0;b.vx=b.vy=0;
+  });
+  var bb=blueBalls[d.blue-1];
+  bb.state="tray";bb.x=SLOT_X[6];bb.y=TRAY_Y;bb.scale=1.4;bb.ang=0;bb.vx=bb.vy=0;
+  live.active=false;live.phase="idle";live.ball=null;
+  drawing=false;
+  setDrawBtns(false);
+  $("btnSkip").disabled=true;
+  $("btnBalanced").disabled=false;$("btnRandom").disabled=false;
+  $("countdown").className="countdown";
+  $("callout").className="callout";
+  stirRedT=0.42;stirBlueT=0.42;
+  setCam(480,270,1,1.8);
+  /* 结算（与原来一致） */
+  var r=settle(S.tickets,d);
+  S.bank+=r.total-40;S.spent+=40;S.won+=r.total;S.periods++;
+  r.tiers.forEach(function(t){if(t>=0)S.counts[t]++;});
+  S.history.push(S.bank);S.lastDraw=d;
+  highlightDraw=d;highlightTiers=r.tiers;
+  save();renderAll();
+  renderBalls($("drawBalls"),d,false);
+  var wins=[];
+  r.tiers.forEach(function(t,i){if(t>=0)wins.push("第"+(i+1)+"组 "+PRIZE_NAMES[t]);});
+  $("drawLog").textContent=(skipped?"已跳过动画。":"")+
+    "本期模拟开奖：开奖顺序 "+order.map(pad).join(" ")+" + "+pad(d.blue)+
+    "，排序后红球 "+d.reds.map(pad).join(" ")+"。投入 ¥40，奖金 "+fmt(r.total)+
+    "（"+(wins.length?wins.join("；"):"未中奖")+"）。当前本金 "+fmt(S.bank)+"。";
+  setSubtitle("本期模拟开奖结束：红球 "+d.reds.map(pad).join(" ")+"，蓝球 "+pad(d.blue)+
+    "。奖金 "+fmt(r.total)+"，当前本金 "+fmt(S.bank)+"。");
+  updateClock();
+}
+
+/* 直播控件 */
+function updateClock(){
+  var now=new Date();
+  $("liveClock").textContent="模拟第 "+(S.periods+1)+" 期 · "+
+    pad(now.getHours())+":"+pad(now.getMinutes())+":"+pad(now.getSeconds());
+}
+function initMachine(){
+  mctx=$("machineCanvas").getContext("2d");
+  var tickerText="模拟开奖 · 非官方直播 · 理性购彩 量力而行 · 未满 18 周岁禁止购彩 · "+
+    "本模拟不预测号码，历史冷热不影响下一期 · 每注 2 元，20 组共 40 元 · 摇号机气流搅拌，号码真随机 · ";
+  $("tickerInner").textContent=tickerText+tickerText;
+  resetMachine(S.lastDraw||null);
+  if(S.lastDraw)setSubtitle("上期模拟号码：红球 "+S.lastDraw.reds.map(pad).join(" ")+
+    "，蓝球 "+pad(S.lastDraw.blue)+"。点「开始直播开奖」摇下一期。");
+  updateClock();
+  setInterval(updateClock,500);
+  function resize(){
+    var stage=$("liveStage"),canvas=$("machineCanvas");
+    var w=stage.clientWidth,h=stage.clientHeight;
+    var dpr=Math.min(window.devicePixelRatio||1,2);
+    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+    var scale=Math.min(w/VW,h/VH);
+    view={scale:scale,ox:(w-VW*scale)/2,oy:(h-VH*scale)/2,w:w,h:h,dpr:dpr};
+  }
+  resize();
+  window.addEventListener("resize",resize);
+  document.addEventListener("fullscreenchange",function(){setTimeout(resize,60);});
+  var visible=true,lastTs=0;
+  if(window.IntersectionObserver){
+    new IntersectionObserver(function(en){visible=en[0].isIntersecting;})
+      .observe($("liveStage"));
+  }
+  function frame(ts){
+    requestAnimationFrame(frame);
+    if(!visible){lastTs=ts;return;}
+    var dtReal=lastTs?clamp((ts-lastTs)/1000,0,0.05):0.016;
+    lastTs=ts;
+    try{
+      var dt=live.active?dtReal*live.speed:dtReal;
+      perfT+=dt;
+      if(live.active)updateLive(dt);
+      stepPhysics(dt);
+      var kk=1-Math.exp(-dt*camRate);
+      cam.x+=(camT.x-cam.x)*kk;cam.y+=(camT.y-cam.y)*kk;cam.s+=(camT.s-cam.s)*kk;
+      drawScene();
+    }catch(e){
+      if(window.console)console.error(e);
+    }
+  }
+  requestAnimationFrame(frame);
+  /* 控件接线 */
+  var speedBtns=document.querySelectorAll("[data-speed]");
+  speedBtns.forEach(function(btn){
+    btn.onclick=function(){
+      currentSpeed=parseInt(btn.getAttribute("data-speed"),10)||1;
+      live.speed=currentSpeed;
+      speedBtns.forEach(function(x){x.className=x===btn?"on":"";});
+    };
+  });
+  $("btnSkip").onclick=function(){finishLive(true);};
+  $("btnSound").onclick=function(){
+    soundOn=!soundOn;
+    this.textContent="音效："+(soundOn?"开":"关");
+    if(soundOn){ensureAudio();sndDing(false);}
+  };
+  $("btnFull").onclick=function(){
+    var frameEl=$("liveFrame");
+    try{
+      if(document.fullscreenElement)document.exitFullscreen();
+      else if(frameEl.requestFullscreen){
+        var p=frameEl.requestFullscreen();
+        if(p&&p.catch)p.catch(function(){});
+      }
+    }catch(e){}
+  };
+}
+
 /* ---------- 开奖 ---------- */
 var drawing=false;
 function applyPeriods(n){
@@ -519,29 +1318,14 @@ function describeBatch(n,res){
 function setDrawBtns(dis){
   ["btnOne","btn10","btn100","btn1000"].forEach(function(id){$(id).disabled=dis;});
 }
-$("btnOne").onclick=function(){
-  if(drawing)return;drawing=true;setDrawBtns(true);
-  var d=randDraw();
-  renderBalls($("drawBalls"),d,true);
-  $("drawLog").textContent="摇奖中…";
-  setTimeout(function(){
-    var r=settle(S.tickets,d);
-    S.bank+=r.total-40;S.spent+=40;S.won+=r.total;S.periods++;
-    r.tiers.forEach(function(t){if(t>=0)S.counts[t]++;});
-    S.history.push(S.bank);S.lastDraw=d;
-    highlightDraw=d;highlightTiers=r.tiers;
-    save();renderAll();
-    var wins=[];
-    r.tiers.forEach(function(t,i){if(t>=0)wins.push("第"+(i+1)+"组 "+PRIZE_NAMES[t]);});
-    $("drawLog").textContent="本期开奖：红球 "+d.reds.map(pad).join(" ")+"，蓝球 "+pad(d.blue)+
-      "。投入 ¥40，奖金 "+fmt(r.total)+"（"+(wins.length?wins.join("；"):"未中奖")+"）。当前本金 "+fmt(S.bank)+"。";
-    drawing=false;setDrawBtns(false);
-  },7*280+450);
-};
+$("btnOne").onclick=startLiveDraw;
 [["btn10",10],["btn100",100],["btn1000",1000]].forEach(function(pair){
   $(pair[0]).onclick=function(){
     if(drawing)return;
     var res=applyPeriods(pair[1]);
+    resetMachine(res.lastDraw);
+    setSubtitle("快速连开 "+pair[1]+" 期完成，展示槽为最后一期号码：红球 "+
+      res.lastDraw.reds.map(pad).join(" ")+"，蓝球 "+pad(res.lastDraw.blue)+"。");
     renderBalls($("drawBalls"),res.lastDraw,false);
     $("drawLog").textContent=describeBatch(pair[1],res)+"（上方为最后一期号码，票面高亮按最后一期）";
   };
@@ -549,6 +1333,7 @@ $("btnOne").onclick=function(){
 
 /* ---------- 票面操作 ---------- */
 $("btnBalanced").onclick=function(){
+  if(drawing)return;
   var t=genBalanced();
   if(!t){$("ticketNote").textContent="生成失败，请再点一次。";return;}
   S.tickets=t;highlightDraw=null;highlightTiers=null;save();renderTickets();
@@ -560,6 +1345,7 @@ $("btnBalanced").onclick=function(){
     " 次，蓝球覆盖 "+bluesCovered+"/16（每期至少一个六等奖保底 5 元）。注意：这不提高一等奖概率。";
 };
 $("btnRandom").onclick=function(){
+  if(drawing)return;
   S.tickets=genRandom();highlightDraw=null;highlightTiers=null;save();renderTickets();
   $("ticketNote").textContent="已纯机选 20 组。蓝球可能有重复或缺号，不保证保底；一等奖概率与覆盖均衡完全相同。";
 };
@@ -623,6 +1409,8 @@ $("btnReset").onclick=function(){
   highlightDraw=null;highlightTiers=null;
   $("prize1").value=S.prize1;$("prize2").value=S.prize2;
   renderBalls($("drawBalls"),null,false);
+  resetMachine(null);
+  setSubtitle("摇号机已复位，33 个红球、16 个蓝球全部入仓。点「开始直播开奖」。");
   $("drawLog").textContent="已重置：本金回到 ¥10,000，票面保留。";
   this.textContent="重置全部进度";resetArmed=false;
   save();renderAll();checkReal();
@@ -758,6 +1546,7 @@ if(S.lastDraw){
 renderAll();
 renderFreq("red");
 checkReal();
+initMachine();
 </script>
 </body>
 </html>
